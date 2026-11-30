@@ -38,7 +38,7 @@ if (!fs.existsSync(QUESTIONS_FILE)) fs.copyFileSync(DEFAULT_QUESTIONS_FILE, QUES
 // 아이콘 이름 목록 (icons.svg 에 있는 것만 쓸 수 있게)
 const ICON_IDS = new Set([...fs.readFileSync(path.join(PUBLIC_DIR, 'icons.svg'), 'utf8').matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]));
 
-const LIMIT = { chat: 60, imageBytes: 1.5 * 1024 * 1024 };
+const LIMIT = { chat: 60, name: 10, imageBytes: 1.5 * 1024 * 1024 };
 
 // ---------- 파일 읽기/쓰기 ----------
 function readJSON(file, fallback) {
@@ -65,7 +65,7 @@ const badWord = text => findBadWord(text, { block: settings.extraBlock, allow: s
 const isClean = c => c.type !== 'chat' || !badWord(c.text);
 const isPublic = c => !c.pending && isClean(c);
 const publicView = c => ({
-  id: c.id, qid: c.qid, type: c.type, grade: c.grade, createdAt: c.createdAt,
+  id: c.id, qid: c.qid, type: c.type, grade: c.grade, name: c.name || '', createdAt: c.createdAt,
   ...(c.type === 'chat' ? { text: c.text } : { image: `/drawings/${c.image}` }),
 });
 
@@ -191,15 +191,24 @@ async function handleApi(req, res, url) {
     try { body = await readBody(req, 3 * 1024 * 1024); } catch { return sendJSON(res, 400, { error: '그림이 너무 커요. 다시 그려 줄래요?' }); }
     const grade = parseInt(body.grade, 10);
     if (!(grade >= 1 && grade <= 6)) return sendJSON(res, 400, { error: '몇 학년인지 골라 주세요!', code: 'NO_GRADE' });
+    // 이름은 꼭 써야 답이 올라가요 (한글·영어 2~10글자)
+    const name = clean(body.name, LIMIT.name);
+    if (!name) return sendJSON(res, 400, { error: '내 이름을 써 주세요!', code: 'NO_NAME' });
+    if (!/^[가-힣a-zA-Z ]{2,10}$/.test(name)) return sendJSON(res, 400, { error: '이름은 한글로 2~10글자로 써 주세요', code: 'BAD_NAME' });
+    if (badWord(name)) {
+      blocked.unshift({ at: Date.now(), qid, grade, name, text: `(이름) ${name}`, word: badWord(name) });
+      blocked = blocked.slice(0, 300); saveBlocked();
+      return sendJSON(res, 400, { error: '고운 말로 다시 써 줄래요?', code: 'BAD_WORD' });
+    }
 
-    const item = { id: crypto.randomUUID(), qid, type: body.type === 'draw' ? 'draw' : 'chat', grade, createdAt: Date.now() };
+    const item = { id: crypto.randomUUID(), qid, type: body.type === 'draw' ? 'draw' : 'chat', grade, name, createdAt: Date.now() };
 
     if (item.type === 'chat') {
       item.text = clean(body.text, LIMIT.chat);
       if (!item.text) return sendJSON(res, 400, { error: '내용을 써 주세요' });
       const bad = badWord(item.text);
       if (bad) {
-        blocked.unshift({ at: Date.now(), qid, grade, text: item.text, word: bad });
+        blocked.unshift({ at: Date.now(), qid, grade, name, text: item.text, word: bad });
         blocked = blocked.slice(0, 300); saveBlocked();
         console.log(`[필터] ${new Date().toLocaleString('ko-KR')} ${qid}번 질문 막음: ${item.text}`);
         return sendJSON(res, 400, { error: '고운 말로 다시 써 줄래요?', code: 'BAD_WORD' });

@@ -173,6 +173,7 @@
       <article class="item ${c.pending ? 'is-pending' : ''} ${c.filtered ? 'is-filtered' : ''}" data-id="${c.id}">
         <div class="item-head">
           <span class="g" style="--av:${GRADE_COLORS[c.grade]}">${c.grade}학년</span>
+          ${c.name ? `<b class="who-name">${esc(c.name)}</b>` : ''}
           <span class="q"><b>${c.qid}번</b> ${esc(qTitle(c.qid))}</span>
         </div>
         ${c.type === 'chat'
@@ -204,7 +205,7 @@
       const c = S.items.find(x => x.id === del.dataset.del);
       const ok = await confirmModal({
         title: '이 답을 지울까요?',
-        desc: `${c.qid}번 질문 · ${c.grade}학년의 ${c.type === 'chat' ? `채팅 "${c.text}"` : '손글씨'}을(를) 지워요. 되돌릴 수 없어요.`,
+        desc: `${c.qid}번 질문 · ${c.grade}학년${c.name ? ' ' + esc(c.name) : ''}의 ${c.type === 'chat' ? `채팅 "${c.text}"` : '손글씨'}을(를) 지워요. 되돌릴 수 없어요.`,
       });
       if (!ok) return;
       try {
@@ -226,6 +227,7 @@
         <div class="b-row">
           <span class="meta">${time(b.at)}</span>
           <span class="g" style="--av:${GRADE_COLORS[b.grade] || GRADE_COLORS[0]}">${b.grade || '?'}학년</span>
+          ${b.name ? `<b class="who-name">${esc(b.name)}</b>` : ''}
           <span class="b-q">${b.qid}번</span>
           <span class="b-text">${esc(b.text)}</span>
           <span class="badge hid">${I('prohibit')}걸린 말: ${esc(b.word)}</span>
@@ -536,7 +538,7 @@
   function openViewer(id) {
     const c = S.items.find(x => x.id === id); if (!c) return;
     $('#viewerImg').src = c.image;
-    $('#viewerCap').innerHTML = `<b>${c.qid}번 질문</b> · ${c.grade}학년 · ${time(c.createdAt)}`;
+    $('#viewerCap').innerHTML = `<b>${c.qid}번 질문</b> · ${c.grade}학년${c.name ? ' ' + esc(c.name) : ''} · ${time(c.createdAt)}`;
     const v = $('#viewer'); v.hidden = false; v.classList.remove('show'); void v.offsetWidth; v.classList.add('show');
   }
   function closeViewer() {

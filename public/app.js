@@ -16,6 +16,7 @@
     mode: 'chat',
     filter: 'all',
     grade: 0,
+    name: '',          // 답을 쓰는 친구 이름 (꼭 써야 보낼 수 있어요)
     mine: new Set(),   // 지금 쓰고 있는 친구가 보낸 채팅 (오른쪽 파란 말풍선)
     seen: new Set(),
     poll: null,
@@ -52,7 +53,10 @@
     const d = new Date(ts);
     return `${d.getMonth() + 1}월 ${d.getDate()}일`;
   }
-  const writer = c => `${c.grade}학년 형님·누나`;
+  const writer = c => c.name ? `${c.grade}학년 ${c.name}` : `${c.grade}학년 형님·누나`;
+  // 이름: 한글·영어 2~10글자
+  const NAME_RE = /^[가-힣a-zA-Z ]{2,10}$/;
+  const cleanName = v => String(v || '').replace(/\s+/g, ' ').trim();
   // 아이콘 (Phosphor Icons · icons.svg)
   const I = (n, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="icons.svg#${n}"/></svg>`;
   const avatar = c => `<span class="avatar" style="--av:${GRADE_COLORS[c.grade] || GRADE_COLORS[0]}">${c.grade}학년</span>`;
@@ -408,7 +412,7 @@
     if (!checkWho()) return;
     try {
       const item = await api(`/api/questions/${state.current.id}/comments`, {
-        method: 'POST', body: { type: 'chat', text, grade: state.grade },
+        method: 'POST', body: { type: 'chat', text, grade: state.grade, name: state.name },
       });
       state.mine.add(item.id);
       $('#chatInput').value = '';
@@ -547,7 +551,7 @@
     btn.disabled = true;
     try {
       const item = await api(`/api/questions/${state.current.id}/comments`, {
-        method: 'POST', body: { type: 'draw', image: pad.toPNG(), grade: state.grade },
+        method: 'POST', body: { type: 'draw', image: pad.toPNG(), grade: state.grade, name: state.name },
       });
       burst(btn, ['heart', 'star', 'sparkle']);
       pad.clear(true);
@@ -575,7 +579,7 @@
       state.seen.add(c.id);
       return `
       <article class="draw-card" data-id="${c.id}" ${isNew ? '' : 'style="animation:none"'}>
-        <button class="paper" data-view="${c.id}" aria-label="크게 보기"><img src="${esc(c.image)}" alt="${esc(writer(c))}가 손으로 쓴 답" loading="lazy" /></button>
+        <button class="paper" data-view="${c.id}" aria-label="크게 보기"><img src="${esc(c.image)}" alt="${esc(writer(c))}의 손글씨 답" loading="lazy" /></button>
         <div class="draw-foot">
           ${avatar(c)}
           <span class="meta"><b>${esc(writer(c))}</b><br>${ago(c.createdAt)}</span>
@@ -594,7 +598,7 @@
     const c = state.comments.find(x => x.id === id);
     if (!c) return;
     $('#viewerImg').src = c.image;
-    $('#viewerCap').innerHTML = `${avatar(c)} <b>${esc(writer(c))}</b>가 손으로 쓴 답`;
+    $('#viewerCap').innerHTML = `${avatar(c)} <b>${esc(writer(c))}</b>의 손글씨 답`;
     const v = $('#viewer');
     v.hidden = false;
     v.classList.remove('show'); void v.offsetWidth; v.classList.add('show');
@@ -641,13 +645,25 @@
     $$('.grade').forEach(x => x.classList.toggle('on', x === b));
   });
 
-  function checkWho() {
-    if (state.grade) return true;
+  $('#nameInput').addEventListener('input', e => {
+    state.name = cleanName(e.target.value);
+    e.target.classList.remove('field-bad');
+  });
+
+  function nudgeWho(msg, focusName) {
     const who = $('#who');
     who.classList.remove('shake'); void who.offsetWidth; who.classList.add('shake');
     who.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('먼저 몇 학년인지 눌러 주세요!', 'hand-palm');
+    if (focusName) { $('#nameInput').classList.add('field-bad'); $('#nameInput').focus(); }
+    toast(msg, 'hand-palm', 2800);
     return false;
+  }
+  function checkWho() {
+    if (!state.grade) return nudgeWho('먼저 몇 학년인지 눌러 주세요!');
+    state.name = cleanName($('#nameInput').value);
+    if (!state.name) return nudgeWho('내 이름을 써 주세요!', true);
+    if (!NAME_RE.test(state.name)) return nudgeWho('이름은 한글로 2~10글자로 써 주세요', true);
+    return true;
   }
 
   // ---------- 태블릿: 키보드가 올라오면 글쓰기 칸을 크게 ----------
@@ -669,6 +685,8 @@
   let idleTimer;
   function resetForNextFriend() {
     state.grade = 0;
+    state.name = '';
+    $('#nameInput').value = ''; $('#nameInput').classList.remove('field-bad');
     state.mine.clear();
     renderGrades();
     $('#chatInput').value = ''; $('#chatInput').classList.remove('field-bad');
