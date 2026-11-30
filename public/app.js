@@ -422,7 +422,6 @@
     } catch (e) { handleSendError(e); }
   }
   $('#chatForm').addEventListener('submit', e => { e.preventDefault(); sendChat($('#chatInput').value); });
-  $('#quick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) sendChat(b.textContent); });
 
   // =============================================================
   //  손으로 쓰기 (그림판)

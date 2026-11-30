@@ -201,9 +201,6 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .empty { margin: auto; text-align: center; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
 .empty .big { display: block; font-size: 40px; margin-bottom: 6px; animation: bob 2.4s ease-in-out infinite; }
 
-.quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
-.quick button { flex-shrink: 0; padding: 8px 12px; border-radius: 999px; background: #fff; border: 2px solid var(--chat-soft); color: var(--chat); font-weight: 600; font-size: 14px; transition: background .2s, transform .3s var(--spring); }
-.quick button:hover { background: var(--chat-soft); transform: translateY(-2px); }
 .chat-form { display: flex; gap: 8px; flex-shrink: 0; }
 .chat-form input { flex: 1; min-width: 0; padding: 14px 18px; border-radius: 999px; border: 2px solid var(--chat-soft); outline: none; font-size: 16px; transition: border-color .2s; }
 .chat-form input:focus { border-color: var(--chat); }
@@ -306,8 +303,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .sheet.typing { grid-template-columns: 1fr; }
 .sheet.typing .sheet-left,
 .sheet.typing .hint,
-.sheet.typing .who-label,
-.sheet.typing .quick { display: none; }
+.sheet.typing .who-label { display: none; }
 .sheet.typing .sheet-right { border-left: 0; padding-top: 16px; gap: 10px; }
 .sheet.typing .who { padding-right: 52px; }
 .sheet.typing .mode-btn { padding: 8px 12px; }
