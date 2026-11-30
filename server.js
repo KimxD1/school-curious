@@ -33,7 +33,17 @@ const QUESTIONS_FILE = path.join(DATA_DIR, 'questions.json');    // 선생님 �
 fs.mkdirSync(DRAW_DIR, { recursive: true });
 fs.mkdirSync(VIDEO_DIR, { recursive: true });
 // 처음 켤 때 저장 폴더에 질문 파일이 없으면 기본 질문을 복사
-if (!fs.existsSync(QUESTIONS_FILE)) fs.copyFileSync(DEFAULT_QUESTIONS_FILE, QUESTIONS_FILE);
+// data/questions.version 숫자를 올려서 배포하면, 저장된 질문을 새 기본 질문으로 한 번 바꿔요
+// (선생님 메뉴에서 고친 질문·올린 영상도 새 기본 질문으로 바뀌어요)
+const DEFAULT_QUESTIONS_VERSION = (() => { try { return fs.readFileSync(path.join(__dirname, 'data', 'questions.version'), 'utf8').trim(); } catch { return ''; } })();
+const QUESTIONS_VERSION_FILE = path.join(DATA_DIR, 'questions.version');
+const savedQuestionsVersion = (() => { try { return fs.readFileSync(QUESTIONS_VERSION_FILE, 'utf8').trim(); } catch { return ''; } })();
+if (!fs.existsSync(QUESTIONS_FILE) || (DEFAULT_QUESTIONS_VERSION && savedQuestionsVersion !== DEFAULT_QUESTIONS_VERSION)) {
+  if (fs.existsSync(QUESTIONS_FILE)) fs.copyFileSync(QUESTIONS_FILE, path.join(DATA_DIR, `questions-backup-${Date.now()}.json`));
+  fs.copyFileSync(DEFAULT_QUESTIONS_FILE, QUESTIONS_FILE);
+  if (DEFAULT_QUESTIONS_VERSION) fs.writeFileSync(QUESTIONS_VERSION_FILE, DEFAULT_QUESTIONS_VERSION);
+  console.log(`[질문] 기본 질문으로 바꿨어요 (버전 ${DEFAULT_QUESTIONS_VERSION || '-'})`);
+}
 
 // 아이콘 이름 목록 (icons.svg 에 있는 것만 쓸 수 있게)
 const ICON_IDS = new Set([...fs.readFileSync(path.join(PUBLIC_DIR, 'icons.svg'), 'utf8').matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]));

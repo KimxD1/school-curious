@@ -28,7 +28,7 @@
       ├─ admin.html, admin.css, admin.js      선생님 메뉴
       ├─ icons.svg          아이콘 모음 (Phosphor Icons)
       └─ videos
-          └─ q1.mp4         1번 질문 샘플 영상
+          └─ q1~q18.mp4     동생들이 직접 찍은 질문 영상 (1~18번)
 
 
 ■ 답하는 방법 2가지
