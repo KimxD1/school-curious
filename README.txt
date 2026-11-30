@@ -21,11 +21,12 @@
   ├─ filter.js              나쁜 말 거르개 (고칠 필요 없음)
   ├─ package.json
   ├─ data
-  │   ├─ questions.json     ★ 18개 질문 내용 / 영상 연결
+  │   ├─ questions.json     처음 질문 (이후에는 선생님 메뉴에서 고쳐요)
   │   └─ badwords.json      ★ 기본으로 막을 말 / 허용할 말
   └─ public
       ├─ index.html, style.css, app.js        아이들이 쓰는 화면
       ├─ admin.html, admin.css, admin.js      선생님 메뉴
+      ├─ icons.svg          아이콘 모음 (Phosphor Icons)
       └─ videos
           └─ q1.mp4         1번 질문 샘플 영상
 
@@ -41,6 +42,7 @@
 ■ 선생님 메뉴 (비밀번호 9520)
 
   📋 올라온 답    : 모든 채팅·손글씨를 질문별로 보고 [🗑 지우기]
+  ❓ 질문 관리    : 질문 내용·아이콘·카드 색 고치기, 영상 올리기·바꾸기·빼기
   👀 확인 기다림  : (설정을 켰을 때) 손글씨를 보고 [✅ 보이기] 를 눌러야 화면에 나와요
   🚫 막힌 글 기록 : 아이들이 보내려다 나쁜 말 때문에 막힌 채팅
   ⚙️ 설정
@@ -59,16 +61,29 @@
            (GitHub에 비밀번호가 보이지 않게 하려면 방법 2가 더 안전해요)
 
 
-■ 질문 내용 바꾸기 / 영상 넣기  →  data/questions.json
+■ 질문 내용 바꾸기 / 영상 넣기  →  선생님 메뉴 [질문 관리] 탭
 
-  { "id": 2, "emoji": "📒", "color": "#4FC3F7", "title": "숙제는 매일매일 있어요?", "video": "" },
-                     ^^^^            ^^^^^^^^^            ^^^^^^^^^^^^^^^^^^^^^^^^^           ^^
-                   【그림】          【카드 색】               【질문 제목】                【영상】
+  1) 선생님 메뉴(/admin)에 들어가서 [질문 관리] 탭을 눌러요.
+  2) 질문마다 카드가 있어요.
+     - 질문 내용 : 글자를 고쳐요
+     - 아이콘    : 그림 타일을 누르면 32가지 아이콘 중에서 골라요
+     - 카드 색   : 동그라미 12가지 색 중에서 골라요
+     → 다 고치면 [저장]  (아이들 화면에도 10초 안에 바뀌어요. 새로고침 필요 없음)
+  3) 영상 : [영상 올리기] / [영상 바꾸기] 를 눌러 mp4 파일을 고르면 바로 올라가요.
+            올리는 동안 진행 막대(%)가 보이고, 원래 영상은 자동으로 지워져요.
+            [영상 빼기] 를 누르면 "영상 준비 중" 화면으로 돌아가요.
 
-  영상 넣는 법 (예: 2번 질문)
-   1) 영상 파일 이름을 q2.mp4 로 바꿔서  public/videos  폴더에 넣기
-   2) 2번 줄의  "video": ""  를  "video": "videos/q2.mp4"  로 바꾸기
-   ※ 휴대폰·태블릿에서 잘 나오려면 mp4 파일을 써 주세요.
+  영상 크기 안내
+   - mp4 파일, 한 개에 100MB 이하를 추천해요. (최대 【500】MB → server.js 의 VIDEO_MAX_MB)
+   - Azure 무료(F1) 요금제는 저장 공간이 1GB예요. 18개를 모두 넣으려면 한 개에 50MB 정도로 맞춰 주세요.
+   - 휴대폰으로 찍은 영상이 너무 크면, 휴대폰 갤러리의 '편집 → 저장 화질 낮추기'나
+     무료 프로그램(예: HandBrake)으로 줄일 수 있어요.
+
+  질문·영상이 저장되는 곳
+   - 내 컴퓨터 : data/questions.json, data/videos 폴더
+   - Azure     : /home/data/school-curious  (GitHub로 다시 배포해도 지워지지 않아요)
+   ※ data/questions.json 은 "처음 질문"이에요. Azure에 처음 올릴 때만 이 파일이 복사되고,
+     그 다음부터는 선생님 메뉴에서 고친 내용이 기준이 돼요.
 
 
 ■ 나쁜 말 거르기
@@ -94,7 +109,7 @@
 
 ■ 저장되는 곳 (채팅·손글씨·설정·막힌 글 기록)
 
-  - 내 컴퓨터: data 폴더 (comments.json, settings.json, blocked.json, drawings 폴더)
+  - 내 컴퓨터: data 폴더 (comments.json, settings.json, blocked.json, questions.json, drawings·videos 폴더)
   - Azure 웹앱: /home/data/school-curious
     → GitHub로 다시 올려도 지워지지 않아요.
   - 이 파일들은 GitHub에 올라가지 않도록 .gitignore 에 넣어 두었어요.
@@ -112,3 +127,11 @@
   ※ 이미 만들어 둔 F1 요금제를 같이 쓰려면 두 번째 줄은 건너뛰고,
     세 번째 줄의 --resource-group / --plan 에 기존 이름을 넣으세요.
   ※ 만든 뒤에는 평소처럼 Azure 포털 → 배포 센터 → GitHub 연결.
+
+
+■ 사용한 오픈소스
+
+  - 아이콘: Phosphor Icons (Duotone)  https://phosphoricons.com
+    MIT License · Copyright (c) 2023 Phosphor Icons
+    → 무료로 쓰고 고칠 수 있어요. public/icons.svg 맨 위에 저작권 표시가 들어 있으니 지우지 말아 주세요.
+  - 글꼴: Pretendard (SIL Open Font License), Jua (SIL Open Font License)

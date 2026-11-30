@@ -20,7 +20,7 @@
   <!-- ========== 로그인 ========== -->
   <section class="login" id="login">
     <div class="login-card" id="loginCard">
-      <span class="lock">🔒</span>
+      <span class="lock"><svg class="ic" aria-hidden="true"><use href="icons.svg#lock"/></svg></span>
       <h1>선생님 메뉴</h1>
       <p>비밀번호 4자리를 눌러 주세요</p>
       <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
@@ -29,18 +29,18 @@
         <button>1</button><button>2</button><button>3</button>
         <button>4</button><button>5</button><button>6</button>
         <button>7</button><button>8</button><button>9</button>
-        <button class="k-sub" data-k="clear">다시</button><button>0</button><button class="k-sub" data-k="back">⌫</button>
+        <button class="k-sub" data-k="clear">다시</button><button>0</button><button class="k-sub" data-k="back" aria-label="지우기"><svg class="ic" aria-hidden="true"><use href="icons.svg#arrow-left"/></svg></button>
       </div>
-      <a class="back-link" href="/">← 사이트로 돌아가기</a>
+      <a class="back-link" href="/"><svg class="ic" aria-hidden="true"><use href="icons.svg#arrow-left"/></svg> 사이트로 돌아가기</a>
     </div>
   </section>
 
   <!-- ========== 관리 화면 ========== -->
   <section class="panel-admin" id="adminView" hidden>
     <header class="a-top">
-      <h1>🔒 선생님 메뉴</h1>
+      <h1><span class="h-ic"><svg class="ic" aria-hidden="true"><use href="icons.svg#lock"/></svg></span>선생님 메뉴</h1>
       <div class="a-top-btns">
-        <a class="a-btn ghost" href="/" target="_blank" rel="noopener">🏫 사이트 보기</a>
+        <a class="a-btn ghost" href="/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="icons.svg#monitor"/></svg> 사이트 보기</a>
         <button class="a-btn" id="logoutBtn">로그아웃</button>
       </div>
     </header>
@@ -48,9 +48,10 @@
     <div class="stats" id="stats"></div>
 
     <nav class="a-tabs" id="tabs">
-      <button class="on" data-tab="list">📋 올라온 답</button>
-      <button data-tab="blocked">🚫 막힌 글 기록</button>
-      <button data-tab="settings">⚙️ 설정</button>
+      <button class="on" data-tab="list"><svg class="ic" aria-hidden="true"><use href="icons.svg#list-checks"/></svg> 올라온 답</button>
+      <button data-tab="questions"><svg class="ic" aria-hidden="true"><use href="icons.svg#question"/></svg> 질문 관리</button>
+      <button data-tab="blocked"><svg class="ic" aria-hidden="true"><use href="icons.svg#prohibit"/></svg> 막힌 글 기록</button>
+      <button data-tab="settings"><svg class="ic" aria-hidden="true"><use href="icons.svg#gear"/></svg> 설정</button>
     </nav>
 
     <!-- 올라온 답 -->
@@ -59,12 +60,25 @@
         <select id="qSelect" aria-label="질문 고르기"></select>
         <div class="seg" id="typeSeg">
           <button class="on" data-type="all">전체</button>
-          <button data-type="chat">💬 채팅</button>
-          <button data-type="draw">✍️ 손글씨</button>
-          <button data-type="pending">👀 확인 기다림</button>
+          <button data-type="chat"><svg class="ic" aria-hidden="true"><use href="icons.svg#chats"/></svg> 채팅</button>
+          <button data-type="draw"><svg class="ic" aria-hidden="true"><use href="icons.svg#scribble"/></svg> 손글씨</button>
+          <button data-type="pending"><svg class="ic" aria-hidden="true"><use href="icons.svg#eye"/></svg> 확인 기다림</button>
         </div>
       </div>
       <div class="items" id="items"></div>
+    </section>
+
+    <!-- 질문 관리 -->
+    <section class="tab" id="tab-questions">
+      <div class="box q-intro">
+        <h2><svg class="ic h2-ic purple" aria-hidden="true"><use href="icons.svg#question"/></svg> 질문 관리</h2>
+        <p class="desc">
+          질문 내용 · 아이콘 · 카드 색을 고치고 <b>[저장]</b>을 누르면, 아이들 화면에도 10초 안에 바뀌어요. (새로고침 필요 없음)<br />
+          영상은 <b>[영상 올리기]</b>를 눌러 mp4 파일을 고르면 바로 올라가요. 원래 있던 영상은 자동으로 지워져요.
+        </p>
+        <p class="desc tip"><svg class="ic" aria-hidden="true"><use href="icons.svg#lightbulb"/></svg> 영상은 <b>mp4</b>, 한 개에 <b>100MB 이하</b>를 추천해요. (최대 500MB · Azure 무료 요금제는 저장 공간이 1GB라서 18개를 모두 넣으려면 한 개에 50MB 정도가 좋아요)</p>
+      </div>
+      <div class="q-list" id="qList"></div>
     </section>
 
     <!-- 막힌 글 기록 -->
@@ -72,7 +86,7 @@
       <div class="box">
         <div class="box-head">
           <div>
-            <h2>🚫 나쁜 말 때문에 막힌 글</h2>
+            <h2><svg class="ic h2-ic red" aria-hidden="true"><use href="icons.svg#prohibit"/></svg> 나쁜 말 때문에 막힌 글</h2>
             <p class="desc">아이들이 보내려다 막힌 채팅이에요. (화면에는 올라가지 않았어요)</p>
           </div>
           <button class="a-btn ghost" id="clearBlocked">기록 비우기</button>
@@ -86,8 +100,8 @@
       <div class="box">
         <label class="switch-row">
           <span>
-            <b>✍️ 손글씨는 선생님이 확인한 뒤에 보이기</b>
-            <span class="desc">손글씨는 그림이라서 나쁜 말 거르개가 읽지 못해요. 켜 두면 아이가 보낸 손글씨가 바로 올라가지 않고, 여기 <b>[👀 확인 기다림]</b>에서 <b>[보이기]</b>를 눌러야 화면에 나와요.</span>
+            <b><svg class="ic h2-ic orange" aria-hidden="true"><use href="icons.svg#scribble"/></svg> 손글씨는 선생님이 확인한 뒤에 보이기</b>
+            <span class="desc">손글씨는 그림이라서 나쁜 말 거르개가 읽지 못해요. 켜 두면 아이가 보낸 손글씨가 바로 올라가지 않고, 여기 <b>[확인 기다림]</b>에서 <b>[보이기]</b>를 눌러야 화면에 나와요.</span>
           </span>
           <input type="checkbox" id="approveToggle" />
           <i class="switch" aria-hidden="true"></i>
@@ -95,7 +109,7 @@
       </div>
 
       <div class="box">
-        <h2>🚫 막을 말 더하기</h2>
+        <h2><svg class="ic h2-ic red" aria-hidden="true"><use href="icons.svg#prohibit"/></svg> 막을 말 더하기</h2>
         <p class="desc">기본으로 막는 욕설 말고도 더 막고 싶은 말을 넣어요. 띄어쓰기나 숫자를 끼워 넣는 꼼수도 함께 막혀요.<br />이미 올라온 채팅에 이 말이 있으면 화면에서 바로 숨겨져요.</p>
         <form class="word-form" data-list="extraBlock">
           <input maxlength="20" placeholder="예) 똥개" />
@@ -105,7 +119,7 @@
       </div>
 
       <div class="box">
-        <h2>✅ 막히면 안 되는 말</h2>
+        <h2><svg class="ic h2-ic green" aria-hidden="true"><use href="icons.svg#check"/></svg> 막히면 안 되는 말</h2>
         <p class="desc">괜찮은 말인데 잘못 막힐 때 넣어요. (예: 새끼줄, 시바견)</p>
         <form class="word-form" data-list="extraAllow">
           <input maxlength="20" placeholder="예) 새끼줄" />
@@ -115,7 +129,7 @@
       </div>
 
       <div class="box">
-        <h2>🧪 거르개 시험해 보기</h2>
+        <h2><svg class="ic h2-ic blue" aria-hidden="true"><use href="icons.svg#test-tube"/></svg> 거르개 시험해 보기</h2>
         <p class="desc">문장을 넣어 보면 올라갈 수 있는지 알려 줘요.</p>
         <form class="word-form" id="testForm">
           <input id="testInput" maxlength="100" placeholder="시험할 문장" />
@@ -125,7 +139,7 @@
       </div>
 
       <div class="box danger">
-        <h2>⚠️ 모든 답 지우기</h2>
+        <h2><svg class="ic h2-ic red" aria-hidden="true"><use href="icons.svg#warning"/></svg> 모든 답 지우기</h2>
         <p class="desc">테스트로 올린 답을 한꺼번에 지울 때 써요. 채팅과 손글씨가 모두 지워지고 되돌릴 수 없어요.</p>
         <button class="a-btn red" id="clearAllBtn">모든 답 지우기…</button>
       </div>
@@ -144,6 +158,17 @@
       </div>
     </div>
   </div>
+
+  <!-- 아이콘 고르기 -->
+  <div class="a-modal" id="iconPicker" hidden>
+    <div class="a-modal-card icon-card">
+      <p class="a-modal-title">아이콘 고르기</p>
+      <p class="desc">질문에 어울리는 그림을 눌러 주세요.</p>
+      <div class="icon-grid" id="iconGrid"></div>
+      <div class="a-modal-btns"><button class="a-btn ghost" id="iconCancel">닫기</button></div>
+    </div>
+  </div>
+  <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden />
 
   <!-- 손글씨 크게 보기 -->
   <div class="viewer" id="viewer" hidden>

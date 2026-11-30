@@ -1,0 +1,7 @@
+node_modules/
+data/comments.json
+data/settings.json
+data/blocked.json
+data/drawings/
+data/videos/
+data/*.tmp
