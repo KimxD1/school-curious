@@ -114,6 +114,7 @@
     try {
       S.questions = await (await fetch('/api/questions', { cache: 'no-store' })).json();
       fillQSelect();
+      fillGQSelect();
       renderQEditors();
       await Promise.all([loadItems(), loadBlocked(), loadSettings()]);
     } catch (e) { return; }
@@ -151,8 +152,74 @@
   // ---------- 올라온 답 ----------
   async function loadItems() {
     try { S.items = await api('/api/admin/comments'); } catch { return; }
-    renderStats(); renderItems();
+    renderStats(); renderItems(); renderGrades();
   }
+
+  // ---------- 학년별 분포 ----------
+  const GRADES = [1, 2, 3, 4, 5, 6];
+  let gQ = 'all';
+  function fillGQSelect() {
+    $('#gQSelect').innerHTML = `<option value="all">모든 질문</option>` +
+      S.questions.map(q => `<option value="${q.id}">${q.id}번 · ${esc(q.title)}</option>`).join('');
+    $('#gQSelect').value = gQ;
+  }
+  $('#gQSelect').addEventListener('change', e => { gQ = e.target.value; renderGrades(); });
+
+  function renderGrades() {
+    if (!S.items || !$('#gChart')) return;
+    const list = S.items.filter(c => gQ === 'all' || c.qid === Number(gQ));
+    const row = g => {
+      const its = list.filter(c => c.grade === g);
+      return { g, chat: its.filter(c => c.type === 'chat').length, draw: its.filter(c => c.type === 'draw').length,
+        total: its.length, kids: new Set(its.filter(c => c.name).map(c => c.name)).size };
+    };
+    const rows = GRADES.map(row);
+    const total = list.length;
+    const max = Math.max(1, ...rows.map(r => r.total));
+    const pct = n => total ? Math.round(n / total * 100) : 0;
+    const top = [...rows].sort((a, b) => b.total - a.total)[0];
+    const kids = new Set(list.filter(c => c.name).map(c => `${c.grade}|${c.name}`)).size;
+
+    $('#gSummary').innerHTML = [
+      ['모은 답', `${total}개`],
+      ['답한 친구 (이름 기준)', `${kids}명`],
+      ['가장 많이 답한 학년', top && top.total ? `${top.g}학년 · ${top.total}개 (${pct(top.total)}%)` : '-'],
+    ].map(([k, v]) => `<div class="g-sum"><small>${k}</small><b>${v}</b></div>`).join('');
+
+    $('#gChart').setAttribute('aria-label', '학년별 답 수: ' + rows.map(r => `${r.g}학년 ${r.total}개`).join(', '));
+    $('#gChart').innerHTML = rows.map(r => `
+      <div class="g-row">
+        <span class="g" style="--av:${GRADE_COLORS[r.g]}">${r.g}학년</span>
+        <div class="g-track">
+          <div class="g-bar" style="width:${r.total / max * 100}%">
+            ${r.chat ? `<span class="seg chat" style="flex:${r.chat}" data-tip="${r.g}학년 · 키보드로 쓰기 ${r.chat}개"></span>` : ''}
+            ${r.draw ? `<span class="seg draw" style="flex:${r.draw}" data-tip="${r.g}학년 · 손으로 쓰기 ${r.draw}개"></span>` : ''}
+          </div>
+        </div>
+        <span class="g-val"><b>${r.total}개</b> ${pct(r.total)}%</span>
+      </div>`).join('') + (total ? '' : `<p class="desc g-none">아직 올라온 답이 없어요.</p>`);
+
+    // 질문 × 학년 표
+    const qs = gQ === 'all' ? S.questions : S.questions.filter(q => q.id === Number(gQ));
+    const cell = (qid, g) => S.items.filter(c => c.qid === qid && c.grade === g).length;
+    const mat = qs.map(q => ({ q, v: GRADES.map(g => cell(q.id, g)) }));
+    const cmax = Math.max(1, ...mat.flatMap(m => m.v));
+    const shade = n => n ? `style="--a:${(0.12 + 0.68 * n / cmax).toFixed(2)}" class="hot${n / cmax > .55 ? ' dark' : ''}"` : '';
+    const colSum = GRADES.map((g, i) => mat.reduce((s, m) => s + m.v[i], 0));
+    $('#gTable').innerHTML = `
+      <thead><tr><th scope="col">질문</th>${GRADES.map(g => `<th scope="col">${g}학년</th>`).join('')}<th scope="col">합계</th></tr></thead>
+      <tbody>${mat.map(m => `<tr><th scope="row"><b>${m.q.id}번</b> ${esc(m.q.title)}</th>${m.v.map((n, i) => `<td ${shade(n)} title="${m.q.id}번 · ${GRADES[i]}학년 ${n}개">${n || '·'}</td>`).join('')}<td class="sum">${m.v.reduce((a, b) => a + b, 0)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><th scope="row">합계</th>${colSum.map(n => `<td class="sum">${n}</td>`).join('')}<td class="sum">${colSum.reduce((a, b) => a + b, 0)}</td></tr></tfoot>`;
+  }
+  // 막대에 손을 올리면 자세한 숫자
+  $('#gChart').addEventListener('pointermove', e => {
+    const seg = e.target.closest('.seg'); const tip = $('#gTip');
+    if (!seg) { tip.hidden = true; return; }
+    tip.textContent = seg.dataset.tip; tip.hidden = false;
+    const box = $('#gChart').getBoundingClientRect();
+    tip.style.left = `${e.clientX - box.left}px`; tip.style.top = `${e.clientY - box.top + $('#gChart').offsetTop - 12}px`;
+  });
+  $('#gChart').addEventListener('pointerleave', () => { $('#gTip').hidden = true; });
   function setType(t) {
     S.type = t;
     $$('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.type === t));
@@ -417,7 +484,7 @@
         const q = await api(`/api/admin/questions/${id}`, { method: 'PUT', body: { title: d.title, icon: d.icon, color: d.color } });
         Object.assign(d.q, q);
         rerenderEditor(d.q);
-        fillQSelect(); renderItems();
+        fillQSelect(); fillGQSelect(); renderItems(); renderGrades();
         toast(`${id}번 질문을 저장했어요`);
       } catch (err) { toast(err.message); }
     }

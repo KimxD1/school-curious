@@ -49,6 +49,7 @@
 
     <nav class="a-tabs" id="tabs">
       <button class="on" data-tab="list"><svg class="ic" aria-hidden="true"><use href="icons.svg#list-checks"/></svg> 올라온 답</button>
+      <button data-tab="grades"><svg class="ic" aria-hidden="true"><use href="icons.svg#student"/></svg> 학년별 분포</button>
       <button data-tab="questions"><svg class="ic" aria-hidden="true"><use href="icons.svg#question"/></svg> 질문 관리</button>
       <button data-tab="blocked"><svg class="ic" aria-hidden="true"><use href="icons.svg#prohibit"/></svg> 막힌 글 기록</button>
       <button data-tab="settings"><svg class="ic" aria-hidden="true"><use href="icons.svg#gear"/></svg> 설정</button>
@@ -69,6 +70,30 @@
     </section>
 
     <!-- 질문 관리 -->
+    <section class="tab" id="tab-grades">
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2><svg class="ic h2-ic purple" aria-hidden="true"><use href="icons.svg#student"/></svg> 학년별 답 분포</h2>
+            <p class="desc">지금까지 올라온 답을 모두 모아서 몇 학년이 얼마나 답했는지 보여 줘요. (막힌 글은 빼고 세요)</p>
+          </div>
+          <select id="gQSelect" aria-label="질문 고르기"></select>
+        </div>
+        <div class="g-summary" id="gSummary"></div>
+        <div class="g-legend" aria-hidden="true">
+          <span><i class="sw chat"></i>키보드로 쓰기</span>
+          <span><i class="sw draw"></i>손으로 쓰기</span>
+        </div>
+        <div class="g-chart" id="gChart" role="img" aria-label="학년별 답 수 막대그래프"></div>
+        <div class="g-tip" id="gTip" hidden></div>
+      </div>
+      <div class="box">
+        <h2><svg class="ic h2-ic blue" aria-hidden="true"><use href="icons.svg#list-checks"/></svg> 질문별 · 학년별 답 수</h2>
+        <p class="desc">색이 진할수록 답이 많아요. 칸을 보면 어떤 질문에 어느 학년이 많이 답했는지 한눈에 볼 수 있어요.</p>
+        <div class="g-table-wrap"><table class="g-table" id="gTable"></table></div>
+      </div>
+    </section>
+
     <section class="tab" id="tab-questions">
       <div class="box q-intro">
         <h2><svg class="ic h2-ic purple" aria-hidden="true"><use href="icons.svg#question"/></svg> 질문 관리</h2>
