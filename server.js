@@ -13,8 +13,11 @@ const PORT = process.env.PORT || 3000;
 // ★ 관리자(선생님) 비밀번호  ─ Azure 에서는 '환경 변수 ADMIN_PASSWORD' 로 바꿀 수도 있어요
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '9520';
 
+// ★ 선생님 메뉴에서 올릴 수 있는 영상 한 개의 최대 크기 (MB)
+const VIDEO_MAX_MB = 500;
+
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const QUESTIONS_FILE = path.join(__dirname, 'data', 'questions.json');
+const DEFAULT_QUESTIONS_FILE = path.join(__dirname, 'data', 'questions.json');   // 처음 질문 (기본값)
 
 // 저장 위치
 //  - 내 컴퓨터: 프로젝트 안의 data 폴더
@@ -25,7 +28,15 @@ const COMMENTS_FILE = path.join(DATA_DIR, 'comments.json');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const BLOCKED_FILE = path.join(DATA_DIR, 'blocked.json');
 const DRAW_DIR = path.join(DATA_DIR, 'drawings');
+const VIDEO_DIR = path.join(DATA_DIR, 'videos');                 // 선생님 메뉴에서 올린 영상
+const QUESTIONS_FILE = path.join(DATA_DIR, 'questions.json');    // 선생님 메뉴에서 고친 질문
 fs.mkdirSync(DRAW_DIR, { recursive: true });
+fs.mkdirSync(VIDEO_DIR, { recursive: true });
+// 처음 켤 때 저장 폴더에 질문 파일이 없으면 기본 질문을 복사
+if (!fs.existsSync(QUESTIONS_FILE)) fs.copyFileSync(DEFAULT_QUESTIONS_FILE, QUESTIONS_FILE);
+
+// 아이콘 이름 목록 (icons.svg 에 있는 것만 쓸 수 있게)
+const ICON_IDS = new Set([...fs.readFileSync(path.join(PUBLIC_DIR, 'icons.svg'), 'utf8').matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]));
 
 const LIMIT = { chat: 60, imageBytes: 1.5 * 1024 * 1024 };
 
@@ -38,7 +49,9 @@ function writeJSON(file, data) {
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
   fs.renameSync(tmp, file);
 }
-const loadQuestions = () => readJSON(QUESTIONS_FILE, []);
+let questions = readJSON(QUESTIONS_FILE, null) || readJSON(DEFAULT_QUESTIONS_FILE, []);
+const loadQuestions = () => questions;
+const saveQuestions = () => writeJSON(QUESTIONS_FILE, questions);
 
 let comments = readJSON(COMMENTS_FILE, []).filter(c => c.type === 'chat' || c.type === 'draw');
 let settings = Object.assign({ approveDrawings: false, extraBlock: [], extraAllow: [] }, readJSON(SETTINGS_FILE, {}));
@@ -115,6 +128,9 @@ function serveStatic(req, res, urlPath) {
   // 손글씨 그림
   const m = rel.match(/^\/drawings\/([0-9a-f-]{36}\.png)$/);
   if (m) return sendFile(req, res, path.join(DRAW_DIR, m[1]), 'public, max-age=31536000, immutable');
+  // 선생님 메뉴에서 올린 영상
+  const v = rel.match(/^\/media\/(q\d+-\d+\.(?:mp4|webm|mov))$/);
+  if (v) return sendFile(req, res, path.join(VIDEO_DIR, v[1]), 'public, max-age=31536000, immutable');
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end(); }
   sendFile(req, res, file);
@@ -131,6 +147,17 @@ function isAdmin(req) {
   if (exp < Date.now()) { tokens.delete(t); return false; }
   return true;
 }
+// 영상 파일이 실제로 있는지 (다른 컴퓨터에서 올린 영상 주소만 남아 있는 경우 대비)
+function videoExists(v) {
+  if (!v) return false;
+  const m = String(v).match(/^media\/(.+)$/);
+  return fs.existsSync(m ? path.join(VIDEO_DIR, m[1]) : path.join(PUBLIC_DIR, v));
+}
+// 선생님 메뉴에서 올렸던 영상 파일 지우기 (처음부터 들어 있던 public/videos 영상은 그대로 둠)
+function removeUploadedVideo(q) {
+  const m = String(q.video || '').match(/^media\/(q\d+-\d+\.(?:mp4|webm|mov))$/);
+  if (m) fs.unlink(path.join(VIDEO_DIR, m[1]), () => {});
+}
 function deleteComment(c) {
   if (c.image) fs.unlink(path.join(DRAW_DIR, c.image), () => {});
   comments = comments.filter(x => x.id !== c.id);
@@ -146,6 +173,7 @@ async function handleApi(req, res, url) {
     const shown = comments.filter(isPublic);
     return sendJSON(res, 200, loadQuestions().map(q => ({
       ...q,
+      video: videoExists(q.video) ? q.video : '',
       chatCount: shown.filter(c => c.qid === q.id && c.type === 'chat').length,
       drawCount: shown.filter(c => c.qid === q.id && c.type === 'draw').length,
     })));
@@ -162,7 +190,7 @@ async function handleApi(req, res, url) {
     let body;
     try { body = await readBody(req, 3 * 1024 * 1024); } catch { return sendJSON(res, 400, { error: '그림이 너무 커요. 다시 그려 줄래요?' }); }
     const grade = parseInt(body.grade, 10);
-    if (!(grade >= 1 && grade <= 6)) return sendJSON(res, 400, { error: '몇 학년인지 골라 주세요! ✋', code: 'NO_GRADE' });
+    if (!(grade >= 1 && grade <= 6)) return sendJSON(res, 400, { error: '몇 학년인지 골라 주세요!', code: 'NO_GRADE' });
 
     const item = { id: crypto.randomUUID(), qid, type: body.type === 'draw' ? 'draw' : 'chat', grade, createdAt: Date.now() };
 
@@ -174,7 +202,7 @@ async function handleApi(req, res, url) {
         blocked.unshift({ at: Date.now(), qid, grade, text: item.text, word: bad });
         blocked = blocked.slice(0, 300); saveBlocked();
         console.log(`[필터] ${new Date().toLocaleString('ko-KR')} ${qid}번 질문 막음: ${item.text}`);
-        return sendJSON(res, 400, { error: '고운 말로 다시 써 줄래요? 😊', code: 'BAD_WORD' });
+        return sendJSON(res, 400, { error: '고운 말로 다시 써 줄래요?', code: 'BAD_WORD' });
       }
     } else {
       const m = String(body.image || '').match(/^data:image\/png;base64,([A-Za-z0-9+/=]+)$/);
@@ -259,6 +287,75 @@ async function handleApi(req, res, url) {
         saveSettings();
       }
       return sendJSON(res, 200, settings);
+    }
+
+    // ----- 질문 고치기 (제목 · 아이콘 · 색) -----
+    if (M === 'PUT' && parts[2] === 'questions' && parts[3] && !parts[4]) {
+      const q = questions.find(x => x.id === Number(parts[3]));
+      if (!q) return sendJSON(res, 404, { error: '없는 질문이에요' });
+      let body = {};
+      try { body = await readBody(req); } catch { return sendJSON(res, 400, { error: '잘못된 요청이에요' }); }
+      if ('title' in body) {
+        const t = clean(body.title, 60);
+        if (!t) return sendJSON(res, 400, { error: '질문 내용을 써 주세요' });
+        q.title = t;
+      }
+      if ('icon' in body) {
+        if (!ICON_IDS.has(body.icon)) return sendJSON(res, 400, { error: '없는 아이콘이에요' });
+        q.icon = body.icon;
+      }
+      if ('color' in body) {
+        if (!/^#[0-9a-fA-F]{6}$/.test(body.color)) return sendJSON(res, 400, { error: '색이 올바르지 않아요' });
+        q.color = body.color.toUpperCase();
+      }
+      saveQuestions();
+      return sendJSON(res, 200, q);
+    }
+
+    // ----- 영상 올리기 / 바꾸기 (파일을 그대로 받아서 저장) -----
+    if (M === 'PUT' && parts[2] === 'questions' && parts[4] === 'video') {
+      const q = questions.find(x => x.id === Number(parts[3]));
+      if (!q) return sendJSON(res, 404, { error: '없는 질문이에요' });
+      const len = Number(req.headers['content-length'] || 0);
+      if (len > VIDEO_MAX_MB * 1024 * 1024) return sendJSON(res, 413, { error: `영상이 너무 커요 (${VIDEO_MAX_MB}MB까지)` });
+      const ext = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' }[String(req.headers['content-type']).split(';')[0]];
+      if (!ext) return sendJSON(res, 400, { error: 'mp4 영상만 올릴 수 있어요' });
+      const name = `q${q.id}-${Date.now()}.${ext}`;
+      const tmp = path.join(VIDEO_DIR, name + '.uploading');
+      const ok = await new Promise(resolve => {
+        let size = 0, failed = false;
+        const out = fs.createWriteStream(tmp);
+        req.on('data', c => {
+          size += c.length;
+          if (size > VIDEO_MAX_MB * 1024 * 1024 && !failed) { failed = true; req.unpipe(out); out.destroy(); req.destroy(); resolve(false); }
+        });
+        req.pipe(out);
+        out.on('finish', () => resolve(!failed && size > 0));
+        out.on('error', () => resolve(false));
+        req.on('aborted', () => resolve(false));
+      });
+      if (!ok) { fs.unlink(tmp, () => {}); return res.writableEnded ? undefined : sendJSON(res, 400, { error: '영상을 받지 못했어요. 다시 해 볼까요?' }); }
+      // 진짜 영상 파일인지 앞부분 확인 (mp4/mov: 'ftyp', webm: 1A45DFA3)
+      const head = Buffer.alloc(12);
+      const fd = fs.openSync(tmp, 'r'); fs.readSync(fd, head, 0, 12, 0); fs.closeSync(fd);
+      const isVideo = head.slice(4, 8).toString() === 'ftyp' || head.slice(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+      if (!isVideo) { fs.unlink(tmp, () => {}); return sendJSON(res, 400, { error: '영상 파일이 아닌 것 같아요' }); }
+      fs.renameSync(tmp, path.join(VIDEO_DIR, name));
+      removeUploadedVideo(q);
+      q.video = `media/${name}`;
+      saveQuestions();
+      console.log(`[영상] ${q.id}번 질문 영상 바꿈: ${name} (${(fs.statSync(path.join(VIDEO_DIR, name)).size / 1048576).toFixed(1)}MB)`);
+      return sendJSON(res, 200, q);
+    }
+
+    // ----- 영상 빼기 -----
+    if (M === 'DELETE' && parts[2] === 'questions' && parts[4] === 'video') {
+      const q = questions.find(x => x.id === Number(parts[3]));
+      if (!q) return sendJSON(res, 404, { error: '없는 질문이에요' });
+      removeUploadedVideo(q);
+      q.video = '';
+      saveQuestions();
+      return sendJSON(res, 200, q);
     }
 
     if (M === 'POST' && parts[2] === 'check') {

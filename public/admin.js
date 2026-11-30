@@ -26,12 +26,13 @@
     const hm = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
     return d.toDateString() === now.toDateString() ? `오늘 ${hm}` : `${d.getMonth() + 1}월 ${d.getDate()}일 ${hm}`;
   };
+  const I = (n, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="icons.svg#${n}"/></svg>`;
   const qTitle = id => S.questions.find(q => q.id === id)?.title || '';
 
   let toastTimer;
   function toast(msg) {
     const t = $('#toast');
-    t.textContent = msg; t.classList.add('show');
+    t.innerHTML = `<span>${esc(msg)}</span>`; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
@@ -84,7 +85,7 @@
     if (!$('#login').hidden) {
       if (/^\d$/.test(e.key)) press(e.key);
       else if (e.key === 'Backspace') press('back');
-    } else if (e.key === 'Escape') { closeViewer(); closeModal(false); }
+    } else if (e.key === 'Escape') { closeViewer(); closeModal(false); $('#iconPicker').hidden = true; }
   });
 
   function logout(expired) {
@@ -111,10 +112,9 @@
     $('#adminView').hidden = false;
     wake();
     try {
-      S.questions = await (await fetch('/api/questions')).json();
-      $('#qSelect').innerHTML = '<option value="all">모든 질문</option>' +
-        S.questions.map(q => `<option value="${q.id}">${q.id}번 · ${esc(q.title)}</option>`).join('');
-      $('#qSelect').value = S.qFilter;
+      S.questions = await (await fetch('/api/questions', { cache: 'no-store' })).json();
+      fillQSelect();
+      renderQEditors();
       await Promise.all([loadItems(), loadBlocked(), loadSettings()]);
     } catch (e) { return; }
     clearInterval(S.poll);
@@ -126,14 +126,14 @@
     const it = S.items;
     const n = f => it.filter(f).length;
     const stats = [
-      ['all', '전체 답', it.length, ''],
-      ['chat', '💬 채팅', n(c => c.type === 'chat'), ''],
-      ['draw', '✍️ 손글씨', n(c => c.type === 'draw'), ''],
-      ['pending', '👀 확인 기다림', n(c => c.pending), n(c => c.pending) ? 'alert' : ''],
-      ['blocked', '🚫 막힌 글', S.blocked.length, ''],
+      ['all', 'images', '#6366F1', '전체 답', it.length, ''],
+      ['chat', 'chats', '#2F8CFF', '채팅', n(c => c.type === 'chat'), ''],
+      ['draw', 'scribble', '#FF8A00', '손글씨', n(c => c.type === 'draw'), ''],
+      ['pending', 'eye', '#F59E0B', '확인 기다림', n(c => c.pending), n(c => c.pending) ? 'alert' : ''],
+      ['blocked', 'prohibit', '#EF4444', '막힌 글', S.blocked.length, ''],
     ];
-    $('#stats').innerHTML = stats.map(([k, label, v, cls]) =>
-      `<button class="stat ${cls}" data-k="${k}"><small>${label}</small><b>${v}</b></button>`).join('');
+    $('#stats').innerHTML = stats.map(([k, icon, color, label, v, cls]) =>
+      `<button class="stat ${cls}" data-k="${k}" style="--t:${color}"><span class="stat-ic">${I(icon)}</span><span class="stat-txt"><small>${label}</small><b>${v}</b></span></button>`).join('');
   }
   $('#stats').addEventListener('click', e => {
     const b = e.target.closest('.stat'); if (!b) return;
@@ -166,7 +166,7 @@
       (S.qFilter === 'all' || c.qid === Number(S.qFilter)) &&
       (S.type === 'all' || (S.type === 'pending' ? c.pending : c.type === S.type)));
     if (!list.length) {
-      $('#items').innerHTML = `<div class="a-empty">${S.type === 'pending' ? '확인을 기다리는 손글씨가 없어요 👍' : '아직 올라온 답이 없어요'}</div>`;
+      $('#items').innerHTML = `<div class="a-empty">${I(S.type === 'pending' ? 'check' : 'images', 'big')}${S.type === 'pending' ? '확인을 기다리는 손글씨가 없어요' : '아직 올라온 답이 없어요'}</div>`;
       return;
     }
     $('#items').innerHTML = list.map(c => `
@@ -176,15 +176,15 @@
           <span class="q"><b>${c.qid}번</b> ${esc(qTitle(c.qid))}</span>
         </div>
         ${c.type === 'chat'
-          ? `<div class="item-chat">💬 ${esc(c.text)}</div>`
+          ? `<div class="item-chat">${I('chat-dots')}<span>${esc(c.text)}</span></div>`
           : `<button class="item-draw" data-view="${c.id}"><img src="${esc(c.image)}" alt="손글씨" loading="lazy" /></button>`}
         <div class="item-foot">
           <span class="meta">${time(c.createdAt)}</span>
-          ${c.pending ? '<span class="badge wait">👀 확인 기다림</span>' : ''}
-          ${c.filtered ? '<span class="badge hid">🚫 막을 말이 있어 숨겨짐</span>' : ''}
+          ${c.pending ? `<span class="badge wait">${I('eye')}확인 기다림</span>` : ''}
+          ${c.filtered ? `<span class="badge hid">${I('prohibit')}막을 말이 있어 숨겨짐</span>` : ''}
           <span class="acts">
-            ${c.pending ? `<button class="a-btn green sm" data-approve="${c.id}">✅ 보이기</button>` : ''}
-            <button class="a-btn red sm" data-del="${c.id}">🗑 지우기</button>
+            ${c.pending ? `<button class="a-btn green sm" data-approve="${c.id}">${I('check')}보이기</button>` : ''}
+            <button class="a-btn red sm" data-del="${c.id}">${I('trash')}지우기</button>
           </span>
         </div>
       </article>`).join('');
@@ -195,7 +195,7 @@
     if (v) return openViewer(v.dataset.view);
     const ap = e.target.closest('[data-approve]');
     if (ap) {
-      try { await api(`/api/admin/comments/${ap.dataset.approve}/approve`, { method: 'POST' }); toast('화면에 보이게 했어요 ✅'); loadItems(); }
+      try { await api(`/api/admin/comments/${ap.dataset.approve}/approve`, { method: 'POST' }); toast('화면에 보이게 했어요'); loadItems(); }
       catch (err) { toast(err.message); }
       return;
     }
@@ -212,7 +212,7 @@
         const el = $(`.item[data-id="${c.id}"]`);
         el?.classList.add('bye');
         setTimeout(loadItems, 300);
-        toast('지웠어요 🗑');
+        toast('지웠어요');
       } catch (err) { toast(err.message); }
     }
   });
@@ -228,9 +228,9 @@
           <span class="g" style="--av:${GRADE_COLORS[b.grade] || GRADE_COLORS[0]}">${b.grade || '?'}학년</span>
           <span class="b-q">${b.qid}번</span>
           <span class="b-text">${esc(b.text)}</span>
-          <span class="badge hid">걸린 말: ${esc(b.word)}</span>
+          <span class="badge hid">${I('prohibit')}걸린 말: ${esc(b.word)}</span>
         </div>`).join('')
-      : '<div class="a-empty">막힌 글이 없어요 🌱</div>';
+      : `<div class="a-empty">${I('plant', 'big')}막힌 글이 없어요</div>`;
   }
   $('#clearBlocked').addEventListener('click', async () => {
     if (!S.blocked.length) return;
@@ -246,7 +246,7 @@
     $('#approveToggle').checked = !!S.settings.approveDrawings;
     ['extraBlock', 'extraAllow'].forEach(k => {
       $(`#chips-${k}`).innerHTML = (S.settings[k] || []).length
-        ? S.settings[k].map(w => `<span class="chip-w">${esc(w)}<button data-list="${k}" data-word="${esc(w)}" aria-label="${esc(w)} 빼기">✕</button></span>`).join('')
+        ? S.settings[k].map(w => `<span class="chip-w">${esc(w)}<button data-list="${k}" data-word="${esc(w)}" aria-label="${esc(w)} 빼기">${I('x')}</button></span>`).join('')
         : '<span class="desc">아직 없어요</span>';
     });
   }
@@ -256,7 +256,7 @@
     loadSettings(); loadItems();
   }
   $('#approveToggle').addEventListener('change', e =>
-    saveSettings({ approveDrawings: e.target.checked }, e.target.checked ? '이제 손글씨는 확인 후에 보여요 👀' : '이제 손글씨가 바로 올라가요'));
+    saveSettings({ approveDrawings: e.target.checked }, e.target.checked ? '이제 손글씨는 확인 후에 보여요' : '이제 손글씨가 바로 올라가요'));
   $$('.word-form[data-list]').forEach(f => f.addEventListener('submit', e => {
     e.preventDefault();
     const input = $('input', f);
@@ -279,7 +279,7 @@
       const { word } = await api('/api/admin/check', { method: 'POST', body: { text } });
       const r = $('#testResult');
       r.className = 'test-result ' + (word ? 'bad' : 'ok');
-      r.textContent = word ? `🚫 "${word}" 때문에 막혀요` : '✅ 올라갈 수 있어요';
+      r.innerHTML = word ? `${I('prohibit')} "${esc(word)}" 때문에 막혀요` : `${I('check')} 올라갈 수 있어요`;
     } catch (err) { toast(err.message); }
   });
   $('#clearAllBtn').addEventListener('click', async () => {
@@ -292,6 +292,222 @@
     try { await api('/api/admin/clear-all', { method: 'POST', body: { confirm: '모두지우기' } }); toast('모든 답을 지웠어요'); loadItems(); }
     catch (err) { toast(err.message); }
   });
+
+  // =========================================================
+  //  질문 관리 (질문 내용 · 아이콘 · 색 · 영상)
+  // =========================================================
+  const ICON_CHOICES = [
+    ['bowl-food', '밥그릇'], ['notebook', '공책'], ['soccer-ball', '축구공'], ['toilet', '화장실'],
+    ['chalkboard-teacher', '선생님'], ['handshake', '친구'], ['clock', '시계'], ['pencil-line', '연필'],
+    ['backpack', '책가방'], ['pepper', '고추'], ['person-run', '달리기'], ['palette', '물감'],
+    ['books', '책'], ['alarm', '자명종'], ['exam', '시험지'], ['lego-smiley', '장난감'],
+    ['moon-stars', '밤'], ['confetti', '축하'], ['puzzle', '퍼즐'], ['student', '학생'],
+    ['graduation-cap', '학사모'], ['bed', '침대'], ['tree', '나무'], ['sun', '해'],
+    ['rainbow', '무지개'], ['house', '집'], ['smiley', '웃음'], ['star', '별'],
+    ['heart', '하트'], ['chats', '대화'], ['question', '물음표'], ['video', '비디오'],
+  ];
+  const COLOR_CHOICES = ['#FF7A59', '#EF4444', '#F97316', '#F59E0B', '#22B573', '#14B8A6',
+    '#0EA5E9', '#2F8CFF', '#6366F1', '#8B5CF6', '#A855F7', '#EC4899'];
+  const VIDEO_MAX_MB = 500;
+  let uploading = 0;
+
+  function fillQSelect() {
+    $('#qSelect').innerHTML = '<option value="all">모든 질문</option>' +
+      S.questions.map(q => `<option value="${q.id}">${q.id}번 · ${esc(q.title)}</option>`).join('');
+    $('#qSelect').value = S.qFilter;
+  }
+
+  function editorHTML(q) {
+    const colors = COLOR_CHOICES.includes(q.color.toUpperCase()) ? COLOR_CHOICES : [q.color.toUpperCase(), ...COLOR_CHOICES];
+    return `
+      <div class="qe-head">
+        <span class="qe-num">${q.id}번</span>
+        <button class="qe-icon" data-act="icon" aria-label="아이콘 바꾸기" title="아이콘 바꾸기">
+          ${I(q.icon)}<span class="qe-pen">${I('pencil-line')}</span>
+        </button>
+        <label class="qe-title-wrap">
+          <span class="qe-label">질문 내용</span>
+          <textarea class="qe-title" rows="2" maxlength="60">${esc(q.title)}</textarea>
+        </label>
+      </div>
+      <div class="qe-colors" role="radiogroup" aria-label="카드 색">
+        <span class="qe-label">카드 색</span>
+        ${colors.map(c => `<button class="sw ${c === q.color.toUpperCase() ? 'on' : ''}" data-color="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join('')}
+      </div>
+      <div class="qe-video">
+        <div class="qe-preview">
+          ${q.video
+            ? `<video src="/${esc(q.video)}" controls preload="metadata" playsinline></video>`
+            : `<div class="qe-novideo">${I('video')}<span>아직 영상이 없어요</span></div>`}
+        </div>
+        <div class="qe-vside">
+          <button class="a-btn sm" data-act="upload">${I('video')}${q.video ? '영상 바꾸기' : '영상 올리기'}</button>
+          ${q.video ? `<button class="a-btn ghost sm" data-act="unvideo">${I('trash')}영상 빼기</button>` : ''}
+          <div class="progress" hidden><i></i><span>0%</span></div>
+          <p class="qe-vname">${q.video ? esc(q.video.split('/').pop()) : 'mp4 파일을 골라 주세요'}</p>
+        </div>
+      </div>
+      <div class="qe-foot">
+        <span class="qe-state"></span>
+        <a class="a-btn ghost sm" href="/#q${q.id}" target="_blank" rel="noopener">${I('monitor')}사이트에서 보기</a>
+        <button class="a-btn green sm" data-act="save" disabled>${I('check')}저장</button>
+      </div>`;
+  }
+
+  function renderQEditors() {
+    $('#qList').innerHTML = S.questions.map(q =>
+      `<article class="q-edit" data-id="${q.id}" style="--c:${q.color}">${editorHTML(q)}</article>`).join('');
+  }
+  function rerenderEditor(q) {
+    const el = $(`.q-edit[data-id="${q.id}"]`);
+    if (!el) return;
+    el.style.setProperty('--c', q.color);
+    el.dataset.icon = '';
+    el.classList.remove('dirty');
+    el.innerHTML = editorHTML(q);
+  }
+
+  // 지금 칸의 값 (아직 저장 안 한 것 포함)
+  function draftOf(el) {
+    const q = S.questions.find(x => x.id === Number(el.dataset.id));
+    return {
+      q,
+      title: $('.qe-title', el).value.replace(/\s+/g, ' ').trim(),
+      icon: el.dataset.icon || q.icon,
+      color: ($('.sw.on', el)?.dataset.color || q.color).toUpperCase(),
+    };
+  }
+  function checkDirty(el) {
+    const d = draftOf(el);
+    const dirty = d.title !== d.q.title || d.icon !== d.q.icon || d.color !== d.q.color.toUpperCase();
+    el.classList.toggle('dirty', dirty);
+    $('[data-act="save"]', el).disabled = !dirty || !d.title;
+    $('.qe-state', el).textContent = dirty ? (d.title ? '저장하지 않은 변경이 있어요' : '질문 내용을 써 주세요') : '';
+  }
+
+  $('#qList').addEventListener('input', e => {
+    const el = e.target.closest('.q-edit');
+    if (el && e.target.matches('.qe-title')) checkDirty(el);
+  });
+
+  let pickingFor = null;
+  $('#qList').addEventListener('click', async e => {
+    const el = e.target.closest('.q-edit'); if (!el) return;
+    const id = Number(el.dataset.id);
+    const sw = e.target.closest('.sw');
+    if (sw) {
+      $$('.sw', el).forEach(x => x.classList.toggle('on', x === sw));
+      el.style.setProperty('--c', sw.dataset.color);
+      return checkDirty(el);
+    }
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'icon') {
+      pickingFor = el;
+      const cur = el.dataset.icon || S.questions.find(x => x.id === id).icon;
+      $('#iconGrid').innerHTML = ICON_CHOICES.map(([n, label]) =>
+        `<button class="${n === cur ? 'on' : ''}" data-icon="${n}">${I(n)}<span>${label}</span></button>`).join('');
+      $('#iconPicker').style.setProperty('--c', getComputedStyle(el).getPropertyValue('--c'));
+      $('#iconPicker').hidden = false;
+    }
+    if (act === 'save') {
+      const d = draftOf(el);
+      try {
+        const q = await api(`/api/admin/questions/${id}`, { method: 'PUT', body: { title: d.title, icon: d.icon, color: d.color } });
+        Object.assign(d.q, q);
+        rerenderEditor(d.q);
+        fillQSelect(); renderItems();
+        toast(`${id}번 질문을 저장했어요`);
+      } catch (err) { toast(err.message); }
+    }
+    if (act === 'upload') {
+      if (el.classList.contains('busy')) return;
+      const input = $('#videoFile');
+      input.value = '';
+      input.onchange = () => { if (input.files[0]) uploadVideo(el, input.files[0]); };
+      input.click();
+    }
+    if (act === 'unvideo') {
+      const ok = await confirmModal({ title: `${id}번 질문의 영상을 뺄까요?`, desc: '영상 파일이 지워지고, 아이들 화면에는 "영상 준비 중"이 나와요.', ok: '영상 빼기' });
+      if (!ok) return;
+      try {
+        const q = await api(`/api/admin/questions/${id}/video`, { method: 'DELETE' });
+        const cur = S.questions.find(x => x.id === id);
+        cur.video = q.video;
+        keepDraftAndRerender(el, cur);
+        toast('영상을 뺐어요');
+      } catch (err) { toast(err.message); }
+    }
+  });
+
+  // 영상만 바뀌었을 때: 저장 안 한 제목·아이콘·색은 그대로 두기
+  function keepDraftAndRerender(el, q) {
+    const d = draftOf(el);
+    rerenderEditor(q);
+    const nel = $(`.q-edit[data-id="${q.id}"]`);
+    $('.qe-title', nel).value = d.title;
+    if (d.icon !== q.icon) { nel.dataset.icon = d.icon; $('.qe-icon', nel).innerHTML = `${I(d.icon)}<span class="qe-pen">${I('pencil-line')}</span>`; }
+    $$('.sw', nel).forEach(x => x.classList.toggle('on', x.dataset.color === d.color));
+    nel.style.setProperty('--c', d.color);
+    checkDirty(nel);
+  }
+
+  $('#iconGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-icon]'); if (!b || !pickingFor) return;
+    pickingFor.dataset.icon = b.dataset.icon;
+    $('.qe-icon', pickingFor).innerHTML = `${I(b.dataset.icon)}<span class="qe-pen">${I('pencil-line')}</span>`;
+    checkDirty(pickingFor);
+    $('#iconPicker').hidden = true;
+  });
+  $('#iconCancel').addEventListener('click', () => { $('#iconPicker').hidden = true; });
+  $('#iconPicker').addEventListener('click', e => { if (e.target.id === 'iconPicker') $('#iconPicker').hidden = true; });
+
+  function uploadVideo(el, file) {
+    const id = Number(el.dataset.id);
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const type = file.type || { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' }[ext] || '';
+    if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(type)) { toast('mp4 영상 파일을 골라 주세요'); return; }
+    if (file.size > VIDEO_MAX_MB * 1024 * 1024) { toast(`영상이 너무 커요 (${VIDEO_MAX_MB}MB까지)`); return; }
+    const mb = (file.size / 1048576).toFixed(1);
+    const bar = $('.progress', el);
+    bar.hidden = false; el.classList.add('busy'); uploading++;
+    $('.qe-vname', el).textContent = `${file.name} (${mb}MB) 올리는 중…`;
+    $$('[data-act="upload"], [data-act="unvideo"]', el).forEach(b => { b.disabled = true; });
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', `/api/admin/questions/${id}/video`);
+    xhr.setRequestHeader('X-Admin-Token', S.token);
+    xhr.setRequestHeader('Content-Type', type);
+    xhr.upload.onprogress = ev => {
+      if (!ev.lengthComputable) return;
+      const p = Math.round(ev.loaded / ev.total * 100);
+      $('i', bar).style.width = p + '%';
+      $('span', bar).textContent = p < 100 ? `${p}%` : '저장하는 중…';
+      wake();   // 올리는 동안 자동 로그아웃 안 되게
+    };
+    const done = () => { uploading--; el.classList.remove('busy'); };
+    xhr.onload = () => {
+      done();
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch {}
+      if (xhr.status === 401) { logout(true); return; }
+      if (xhr.status !== 200) {
+        toast(data.error || '영상을 올리지 못했어요');
+        keepDraftAndRerender(el, S.questions.find(x => x.id === id));
+        return;
+      }
+      const cur = S.questions.find(x => x.id === id);
+      cur.video = data.video;
+      keepDraftAndRerender(el, cur);
+      toast(`${id}번 질문 영상을 바꿨어요`);
+    };
+    xhr.onerror = () => {
+      done();
+      toast('인터넷 연결을 확인하고 다시 올려 주세요');
+      keepDraftAndRerender(el, S.questions.find(x => x.id === id));
+    };
+    xhr.send(file);
+  }
+  addEventListener('beforeunload', e => { if (uploading || $('.q-edit.dirty')) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------- 확인 창 ----------
   let modalResolve = null;

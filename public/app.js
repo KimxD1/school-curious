@@ -53,12 +53,14 @@
     return `${d.getMonth() + 1}월 ${d.getDate()}일`;
   }
   const writer = c => `${c.grade}학년 형님·누나`;
+  // 아이콘 (Phosphor Icons · icons.svg)
+  const I = (n, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="icons.svg#${n}"/></svg>`;
   const avatar = c => `<span class="avatar" style="--av:${GRADE_COLORS[c.grade] || GRADE_COLORS[0]}">${c.grade}학년</span>`;
 
   let toastTimer;
-  function toast(msg, ms = 2400) {
+  function toast(msg, icon = '', ms = 2400) {
     const t = $('#toast');
-    t.textContent = msg;
+    t.innerHTML = (icon ? I(icon) : '') + `<span>${esc(msg)}</span>`;
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), ms);
@@ -90,13 +92,15 @@
     showWarn();
   }
 
-  function burst(el, chars) {
+  const BURST_COLORS = ['#FF7A59', '#FFB020', '#2F8CFF', '#22B573', '#EC4899', '#8B5CF6'];
+  function burst(el, icons) {
     if (reduceMotion || !el) return;
     const r = el.getBoundingClientRect();
     for (let i = 0; i < 8; i++) {
       const f = document.createElement('span');
       f.className = 'fly';
-      f.textContent = chars[i % chars.length];
+      f.style.color = BURST_COLORS[(i + Math.floor(Math.random() * 6)) % 6];
+      f.innerHTML = I(icons[i % icons.length]);
       f.style.left = r.left + r.width / 2 - 11 + 'px';
       f.style.top = r.top + r.height / 2 - 11 + 'px';
       const a = (Math.PI * 2 * i) / 8 + Math.random() * .5;
@@ -127,13 +131,13 @@
     return `
       <div class="card-top">
         <span class="num">${q.id}번</span>
-        <span class="emoji">${q.emoji}</span>
+        <span class="q-ic">${I(q.icon)}</span>
       </div>
       <h3>${esc(q.title)}</h3>
       <div class="card-foot">
-        <span class="tag chat">💬 <b data-c="chat">${q.chatCount}</b></span>
-        <span class="tag draw">✍️ <b data-c="draw">${q.drawCount}</b></span>
-        ${q.video ? '<span class="tag video">▶ 영상</span>' : '<span class="tag novideo">영상 준비 중</span>'}
+        <span class="tag chat">${I('chat-dots')}<b data-c="chat">${q.chatCount}</b></span>
+        <span class="tag draw">${I('scribble')}<b data-c="draw">${q.drawCount}</b></span>
+        ${q.video ? `<span class="tag video">${I('play')}영상</span>` : '<span class="tag novideo">영상 준비 중</span>'}
       </div>`;
   }
 
@@ -207,6 +211,18 @@
       list.forEach(n => {
         const q = state.questions.find(x => x.id === n.id);
         if (!q || state.current === q) return;
+        // 선생님 메뉴에서 질문·아이콘·색·영상을 바꿨으면 카드도 새로 그리기
+        if (q.title !== n.title || q.icon !== n.icon || q.color !== n.color || q.video !== n.video) {
+          Object.assign(q, n);
+          const card = $(`.card[data-id="${q.id}"]`);
+          if (card) {
+            card.style.setProperty('--c', q.color);
+            card.setAttribute('aria-label', `${q.id}번 질문: ${q.title}`);
+            card.innerHTML = cardHTML(q);
+            card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+          }
+          return;
+        }
         q.chatCount = n.chatCount; q.drawCount = n.drawCount;
         updateCardCounts(q);
       });
@@ -322,15 +338,15 @@
   function renderPlayer(q) {
     const p = $('#player');
     if (!q.video) {
-      p.innerHTML = `<div class="no-video"><span class="big">${q.emoji}</span><p>질문 영상을 준비하고 있어요</p><small>조금만 기다려 주세요!</small></div>`;
+      p.innerHTML = `<div class="no-video"><span class="big">${I(q.icon)}</span><p>질문 영상을 준비하고 있어요</p><small>조금만 기다려 주세요!</small></div>`;
       return;
     }
     p.innerHTML = `
       <video src="${esc(q.video)}" playsinline preload="metadata"></video>
-      <button class="play-cover" aria-label="영상 재생"><span class="play-btn">▶</span></button>`;
+      <button class="play-cover" aria-label="영상 재생"><span class="play-btn">${I('play')}</span></button>`;
     const v = $('video', p), cover = $('.play-cover', p);
     cover.addEventListener('click', () => { v.controls = true; v.play(); cover.classList.add('gone'); });
-    v.addEventListener('ended', () => { cover.classList.remove('gone'); $('.play-btn', cover).textContent = '↻'; });
+    v.addEventListener('ended', () => { cover.classList.remove('gone'); $('.play-btn', cover).innerHTML = I('undo'); });
     v.addEventListener('play', () => cover.classList.add('gone'));
   }
 
@@ -354,7 +370,7 @@
       renderChat(first);
       renderDrawings();
     } catch {
-      if (first) toast('답을 불러오지 못했어요 😢');
+      if (first) toast('답을 불러오지 못했어요', 'warning');
     }
   }
 
@@ -366,7 +382,7 @@
     const ids = new Set(chats.map(c => c.id));
     $$('.msg', room).forEach(el => { if (!ids.has(el.dataset.id)) { el.remove(); state.seen.delete(el.dataset.id); } });
     if (!chats.length) {
-      room.innerHTML = `<div class="empty"><span class="big">💬</span>아직 채팅이 없어요.<br>첫 번째로 말해 줄래요?</div>`;
+      room.innerHTML = `<div class="empty"><span class="big">${I('chats')}</span>아직 채팅이 없어요.<br>첫 번째로 말해 줄래요?</div>`;
       return;
     }
     $('.empty', room)?.remove();
@@ -396,7 +412,7 @@
       });
       state.mine.add(item.id);
       $('#chatInput').value = '';
-      burst($('.send'), ['⭐', '💙', '✨']);
+      burst($('.send'), ['star', 'sparkle', 'heart']);
       await loadComments(false);
       $('#chatRoom').scrollTo({ top: $('#chatRoom').scrollHeight, behavior: 'smooth' });
     } catch (e) { handleSendError(e); }
@@ -506,7 +522,7 @@
     function clear(silent) {
       strokes = []; cur = null; pointerId = null;
       redraw(); updateHint();
-      if (!silent) burst($('#clearBtn'), ['✨', '🫧']);
+      if (!silent) burst($('#clearBtn'), ['sparkle']);
     }
     function reset() {
       clear(true);
@@ -522,7 +538,7 @@
 
   $('#drawSend').addEventListener('click', async () => {
     if (!pad.hasInk()) {
-      toast('먼저 손가락으로 써 주세요 ✍️');
+      toast('먼저 손가락으로 써 주세요', 'hand-pointing');
       const w = $('#canvasWrap'); w.classList.remove('nudge'); void w.offsetWidth; w.classList.add('nudge');
       return;
     }
@@ -533,12 +549,12 @@
       const item = await api(`/api/questions/${state.current.id}/comments`, {
         method: 'POST', body: { type: 'draw', image: pad.toPNG(), grade: state.grade },
       });
-      burst(btn, ['💌', '⭐', '✨']);
+      burst(btn, ['heart', 'star', 'sparkle']);
       pad.clear(true);
       if (item.pending) {
-        toast('보냈어요! 선생님이 확인하면 올라가요 👀', 3200);
+        toast('보냈어요! 선생님이 확인하면 올라가요', 'eye', 3200);
       } else {
-        toast('보냈어요! 고마워요 💌');
+        toast('보냈어요! 고마워요', 'heart');
         await loadComments(false);
         setTimeout(() => $('.draw-toolbar').scrollIntoView({ block: 'start', behavior: 'smooth' }), 200);
       }
@@ -551,7 +567,7 @@
     // 최근에 올린 답이 맨 위
     const list = state.comments.filter(c => c.type === 'draw').sort((a, b) => b.createdAt - a.createdAt);
     if (!list.length) {
-      box.innerHTML = `<div class="empty"><span class="big">📮</span>아직 손으로 쓴 답이 없어요.<br>첫 번째로 써 줄래요?</div>`;
+      box.innerHTML = `<div class="empty"><span class="big">${I('images')}</span>아직 손으로 쓴 답이 없어요.<br>첫 번째로 써 줄래요?</div>`;
       return;
     }
     box.innerHTML = list.map(c => {
@@ -630,7 +646,7 @@
     const who = $('#who');
     who.classList.remove('shake'); void who.offsetWidth; who.classList.add('shake');
     who.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('먼저 몇 학년인지 눌러 주세요! ✋');
+    toast('먼저 몇 학년인지 눌러 주세요!', 'hand-palm');
     return false;
   }
 
@@ -708,14 +724,14 @@
     try {
       state.questions = await api('/api/questions');
     } catch {
-      $('#grid').innerHTML = '<p class="empty">질문을 불러오지 못했어요. 새로고침 해 주세요 🙏</p>';
+      $('#grid').innerHTML = '<p class="empty">질문을 불러오지 못했어요. 새로고침 해 주세요.</p>';
       return;
     }
     $('#fAll').textContent = state.questions.length;
     renderGrid();
     requestAnimationFrame(moveIndicator);
     document.fonts?.ready.then(moveIndicator);
-    setInterval(() => { if (!state.current) refreshQuestions(); }, 15000);
+    setInterval(() => { if (!state.current) refreshQuestions(); }, 10000);
     const m = location.hash.match(/^#q(\d+)$/);
     if (m) {
       history.replaceState(null, '', location.pathname);
