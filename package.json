@@ -1,0 +1,14 @@
+{
+  "name": "school-curious",
+  "version": "1.0.0",
+  "description": "초등학교가 궁금해요! - 만5세 동생들이 초등학교 형님·누나에게 묻는 질문판",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#FFF4E6" />
+  <title>선생님 메뉴 · 초등학교가 궁금해요!</title>
+  <link rel="icon" href="icons/icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin">
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <!-- ========== 로그인 ========== -->
+  <section class="login" id="login">
+    <div class="login-card" id="loginCard">
+      <span class="lock">🔒</span>
+      <h1>선생님 메뉴</h1>
+      <p>비밀번호 4자리를 눌러 주세요</p>
+      <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+      <p class="login-msg" id="loginMsg"></p>
+      <div class="keypad" id="keypad">
+        <button>1</button><button>2</button><button>3</button>
+        <button>4</button><button>5</button><button>6</button>
+        <button>7</button><button>8</button><button>9</button>
+        <button class="k-sub" data-k="clear">다시</button><button>0</button><button class="k-sub" data-k="back">⌫</button>
+      </div>
+      <a class="back-link" href="/">← 사이트로 돌아가기</a>
+    </div>
+  </section>
+
+  <!-- ========== 관리 화면 ========== -->
+  <section class="panel-admin" id="adminView" hidden>
+    <header class="a-top">
+      <h1>🔒 선생님 메뉴</h1>
+      <div class="a-top-btns">
+        <a class="a-btn ghost" href="/" target="_blank" rel="noopener">🏫 사이트 보기</a>
+        <button class="a-btn" id="logoutBtn">로그아웃</button>
+      </div>
+    </header>
+
+    <div class="stats" id="stats"></div>
+
+    <nav class="a-tabs" id="tabs">
+      <button class="on" data-tab="list">📋 올라온 답</button>
+      <button data-tab="blocked">🚫 막힌 글 기록</button>
+      <button data-tab="settings">⚙️ 설정</button>
+    </nav>
+
+    <!-- 올라온 답 -->
+    <section class="tab on" id="tab-list">
+      <div class="list-filters">
+        <select id="qSelect" aria-label="질문 고르기"></select>
+        <div class="seg" id="typeSeg">
+          <button class="on" data-type="all">전체</button>
+          <button data-type="chat">💬 채팅</button>
+          <button data-type="draw">✍️ 손글씨</button>
+          <button data-type="pending">👀 확인 기다림</button>
+        </div>
+      </div>
+      <div class="items" id="items"></div>
+    </section>
+
+    <!-- 막힌 글 기록 -->
+    <section class="tab" id="tab-blocked">
+      <div class="box">
+        <div class="box-head">
+          <div>
+            <h2>🚫 나쁜 말 때문에 막힌 글</h2>
+            <p class="desc">아이들이 보내려다 막힌 채팅이에요. (화면에는 올라가지 않았어요)</p>
+          </div>
+          <button class="a-btn ghost" id="clearBlocked">기록 비우기</button>
+        </div>
+        <div class="blocked" id="blockedList"></div>
+      </div>
+    </section>
+
+    <!-- 설정 -->
+    <section class="tab" id="tab-settings">
+      <div class="box">
+        <label class="switch-row">
+          <span>
+            <b>✍️ 손글씨는 선생님이 확인한 뒤에 보이기</b>
+            <span class="desc">손글씨는 그림이라서 나쁜 말 거르개가 읽지 못해요. 켜 두면 아이가 보낸 손글씨가 바로 올라가지 않고, 여기 <b>[👀 확인 기다림]</b>에서 <b>[보이기]</b>를 눌러야 화면에 나와요.</span>
+          </span>
+          <input type="checkbox" id="approveToggle" />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+      </div>
+
+      <div class="box">
+        <h2>🚫 막을 말 더하기</h2>
+        <p class="desc">기본으로 막는 욕설 말고도 더 막고 싶은 말을 넣어요. 띄어쓰기나 숫자를 끼워 넣는 꼼수도 함께 막혀요.<br />이미 올라온 채팅에 이 말이 있으면 화면에서 바로 숨겨져요.</p>
+        <form class="word-form" data-list="extraBlock">
+          <input maxlength="20" placeholder="예) 똥개" />
+          <button class="a-btn">더하기</button>
+        </form>
+        <div class="chips" id="chips-extraBlock"></div>
+      </div>
+
+      <div class="box">
+        <h2>✅ 막히면 안 되는 말</h2>
+        <p class="desc">괜찮은 말인데 잘못 막힐 때 넣어요. (예: 새끼줄, 시바견)</p>
+        <form class="word-form" data-list="extraAllow">
+          <input maxlength="20" placeholder="예) 새끼줄" />
+          <button class="a-btn">더하기</button>
+        </form>
+        <div class="chips" id="chips-extraAllow"></div>
+      </div>
+
+      <div class="box">
+        <h2>🧪 거르개 시험해 보기</h2>
+        <p class="desc">문장을 넣어 보면 올라갈 수 있는지 알려 줘요.</p>
+        <form class="word-form" id="testForm">
+          <input id="testInput" maxlength="100" placeholder="시험할 문장" />
+          <button class="a-btn">확인</button>
+        </form>
+        <p class="test-result" id="testResult"></p>
+      </div>
+
+      <div class="box danger">
+        <h2>⚠️ 모든 답 지우기</h2>
+        <p class="desc">테스트로 올린 답을 한꺼번에 지울 때 써요. 채팅과 손글씨가 모두 지워지고 되돌릴 수 없어요.</p>
+        <button class="a-btn red" id="clearAllBtn">모든 답 지우기…</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- 확인 창 -->
+  <div class="a-modal" id="modal" hidden>
+    <div class="a-modal-card">
+      <p class="a-modal-title" id="modalTitle"></p>
+      <p class="desc" id="modalDesc"></p>
+      <input id="modalInput" hidden autocomplete="off" />
+      <div class="a-modal-btns">
+        <button class="a-btn ghost" id="modalCancel">취소</button>
+        <button class="a-btn red" id="modalOk">지우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 손글씨 크게 보기 -->
+  <div class="viewer" id="viewer" hidden>
+    <figure class="viewer-card">
+      <div class="viewer-paper"><img id="viewerImg" alt="손으로 쓴 답" /></div>
+      <figcaption id="viewerCap"></figcaption>
+    </figure>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="admin.js"></script>
+</body>
+</html>

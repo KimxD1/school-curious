@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFF4E6" />
+  <title>초등학교가 궁금해요!</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 움직이는 배경 -->
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="logo" href="#">
+      <span class="logo-icon">🏫</span>
+      <span class="logo-text">초등학교가 궁금해요!</span>
+    </a>
+    <div class="top-right">
+      <div class="total-pill" id="totalPill">답 <b id="totalCount">0</b>개 모였어요</div>
+      <button class="fs-btn" id="fullscreenBtn" hidden aria-label="전체 화면"><span class="fs-on">⛶ 전체 화면</span><span class="fs-off">✕ 전체 화면 끄기</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">곧 1학년이 되는 만 5세 동생들의 질문</p>
+        <h1>형님, 누나!<br /><span class="grad">이거 궁금해요</span> <span class="wave">🙋</span></h1>
+        <p class="lead">질문 카드를 누르면 동생들의 질문 영상이 나와요.<br class="br-pc" /> 영상을 보고 <b class="c-chat">채팅</b>이나 <b class="c-draw">손글씨</b>로 답해 주세요!</p>
+      </div>
+      <ol class="steps">
+        <li style="--d:0"><span class="step-emoji">👆</span><span><b>1.</b> 질문 카드 누르기</span></li>
+        <li style="--d:1"><span class="step-emoji">▶️</span><span><b>2.</b> 질문 영상 보기</span></li>
+        <li style="--d:2"><span class="step-emoji">✍️</span><span><b>3.</b> 채팅이나 손글씨로 답하기</span></li>
+      </ol>
+    </section>
+
+    <nav class="filters" id="filters" aria-label="질문 고르기">
+      <button class="chip active" data-filter="all">전체 <span id="fAll">18</span></button>
+      <button class="chip" data-filter="empty">🥺 답이 없어요</button>
+      <span class="chip-indicator" aria-hidden="true"></span>
+    </nav>
+
+    <section class="grid" id="grid" aria-live="polite">
+      <!-- 카드가 여기에 만들어져요 -->
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>만 5세 동생들 ♥ 초등학교 형님·누나들</span>
+    <a class="admin-link" href="/admin">🔒 선생님</a>
+  </footer>
+
+  <!-- 질문 상세 창 -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="backdrop" data-close></div>
+    <article class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="qTitle">
+      <button class="close-btn" data-close aria-label="닫기">✕</button>
+
+      <div class="sheet-left">
+        <div class="q-head">
+          <span class="q-num" id="qNum">1번 질문</span>
+          <h2 id="qTitle">질문</h2>
+        </div>
+        <div class="player" id="player"></div>
+      </div>
+
+      <div class="sheet-right">
+        <!-- 1) 나는 몇 학년? -->
+        <div class="who" id="who">
+          <p class="who-label">✋ 나는 몇 학년이에요?</p>
+          <div class="grades" id="grades"></div>
+        </div>
+
+        <!-- 2) 채팅 / 손으로 쓰기 고르기 -->
+        <div class="mode" id="mode" role="tablist">
+          <button class="mode-btn chat active" role="tab" aria-selected="true" data-mode="chat">
+            <span class="mode-ico">💬</span>
+            <span class="mode-txt"><b>채팅하기</b><small>글자판으로 톡톡</small></span>
+            <span class="mode-count" id="chatCount">0</span>
+          </button>
+          <button class="mode-btn draw" role="tab" aria-selected="false" data-mode="draw">
+            <span class="mode-ico">✍️</span>
+            <span class="mode-txt"><b>손으로 쓰기</b><small>손가락으로 쓱쓱</small></span>
+            <span class="mode-count" id="drawCount">0</span>
+          </button>
+          <span class="mode-slider" aria-hidden="true"></span>
+        </div>
+
+        <!-- 채팅 -->
+        <section class="panel chat-panel active" id="chatPanel">
+          <p class="hint chat-hint">💡 <b>채팅</b>은 글자판으로 <b>짧게 한 줄</b> 써서 보내요. 보내면 바로 대화방에 올라가요!<span class="kind">🌱 나쁜 말은 올라가지 않아요</span></p>
+          <div class="chat-room" id="chatRoom"></div>
+          <div class="quick" id="quick">
+            <button>응! 맞아 👍</button><button>걱정 마! 😊</button><button>진짜 재밌어! 🎉</button><button>아니야~ 🙅</button>
+          </div>
+          <form class="chat-form" id="chatForm" autocomplete="off">
+            <input id="chatInput" maxlength="60" placeholder="짧게 한마디! (60글자까지)" />
+            <button class="send" aria-label="보내기">➤</button>
+          </form>
+        </section>
+
+        <!-- 손으로 쓰기 -->
+        <section class="panel draw-panel" id="drawPanel">
+          <p class="draw-q" id="drawQ"></p>
+          <p class="hint draw-hint">💡 <b>손으로 쓰기</b>는 종이에 쓰듯이 <b>손가락으로</b> 글씨를 쓰거나 그림을 그려서 보내요. 글자판이 어려운 1·2학년 친구들도 쉽게 할 수 있어요!</p>
+
+          <div class="pad">
+            <div class="pad-tools">
+              <div class="colors" id="colors" role="radiogroup" aria-label="색깔"></div>
+              <div class="sizes" id="sizes" role="radiogroup" aria-label="굵기">
+                <button data-size="6" aria-label="가늘게"><i style="--s:6px"></i></button>
+                <button data-size="11" class="on" aria-label="보통"><i style="--s:11px"></i></button>
+                <button data-size="18" aria-label="굵게"><i style="--s:18px"></i></button>
+              </div>
+              <div class="tool-btns">
+                <button id="eraserBtn" aria-label="지우개">🧽<span>지우개</span></button>
+                <button id="undoBtn" aria-label="한 번 되돌리기">↶<span>되돌리기</span></button>
+                <button id="clearBtn" aria-label="모두 지우기">🗑️<span>다 지우기</span></button>
+              </div>
+            </div>
+            <div class="canvas-wrap" id="canvasWrap">
+              <canvas id="canvas" width="1200" height="600" aria-label="손으로 쓰는 칸"></canvas>
+              <div class="canvas-hint" id="canvasHint"><span>✍️</span>여기에 손가락으로 써 보세요</div>
+            </div>
+            <button class="draw-send" id="drawSend">📮 다 썼어요! 보내기</button>
+          </div>
+
+          <div class="draw-toolbar">
+            <span>📮 손으로 쓴 답</span>
+            <small>새로 온 답이 먼저 보여요</small>
+          </div>
+          <div class="drawings" id="drawings"></div>
+        </section>
+      </div>
+    </article>
+  </div>
+
+  <!-- 손글씨 크게 보기 -->
+  <div class="viewer" id="viewer" hidden>
+    <figure class="viewer-card">
+      <div class="viewer-paper"><img id="viewerImg" alt="손으로 쓴 답" /></div>
+      <figcaption id="viewerCap"></figcaption>
+    </figure>
+    <button class="close-btn viewer-close" aria-label="닫기">✕</button>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- 나쁜 말 알림 -->
+  <div class="warn" id="warn" hidden role="alert">
+    <div class="warn-card">
+      <span class="warn-emoji">🌱</span>
+      <b>앗! 고운 말로 다시 써 볼까요?</b>
+      <p>동생들이 읽는 글이에요.<br />예쁜 말로 바꿔서 다시 보내 주세요.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

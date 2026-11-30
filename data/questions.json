@@ -1,0 +1,20 @@
+[
+  { "id": 1,  "emoji": "🍚", "color": "#FF8A65", "title": "초등학교에서는 점심을 어디서 먹어요?", "video": "videos/q1.mp4" },
+  { "id": 2,  "emoji": "📒", "color": "#4FC3F7", "title": "숙제는 매일매일 있어요?", "video": "" },
+  { "id": 3,  "emoji": "⚽", "color": "#81C784", "title": "쉬는 시간에는 뭐 하고 놀아요?", "video": "" },
+  { "id": 4,  "emoji": "🚻", "color": "#BA68C8", "title": "수업 중에 화장실 가고 싶으면 어떻게 해요?", "video": "" },
+  { "id": 5,  "emoji": "👩‍🏫", "color": "#FFB74D", "title": "초등학교 선생님은 무서워요?", "video": "" },
+  { "id": 6,  "emoji": "🤝", "color": "#F06292", "title": "새 친구는 어떻게 사귀어요?", "video": "" },
+  { "id": 7,  "emoji": "⏰", "color": "#4DB6AC", "title": "수업 시간은 얼마나 길어요?", "video": "" },
+  { "id": 8,  "emoji": "✏️", "color": "#7986CB", "title": "받아쓰기는 어려워요?", "video": "" },
+  { "id": 9,  "emoji": "🎒", "color": "#FF8A65", "title": "책가방에는 뭘 넣어 가요?", "video": "" },
+  { "id": 10, "emoji": "🌶️", "color": "#E57373", "title": "급식에 매운 반찬도 나와요?", "video": "" },
+  { "id": 11, "emoji": "🏃", "color": "#AED581", "title": "운동장은 얼마나 넓어요?", "video": "" },
+  { "id": 12, "emoji": "🎨", "color": "#9575CD", "title": "방과후 수업은 뭐예요?", "video": "" },
+  { "id": 13, "emoji": "📚", "color": "#4FC3F7", "title": "도서관에서 책을 빌릴 수 있어요?", "video": "" },
+  { "id": 14, "emoji": "🏫", "color": "#FFD54F", "title": "학교에 늦으면 어떻게 돼요?", "video": "" },
+  { "id": 15, "emoji": "💯", "color": "#F06292", "title": "초등학교에서도 시험을 봐요?", "video": "" },
+  { "id": 16, "emoji": "🧸", "color": "#A1887F", "title": "교실에 장난감도 있어요?", "video": "" },
+  { "id": 17, "emoji": "😴", "color": "#90A4AE", "title": "학교에서 낮잠도 자요?", "video": "" },
+  { "id": 18, "emoji": "🌟", "color": "#FFB74D", "title": "초등학교에서 제일 재밌는 건 뭐예요?", "video": "" }
+]
