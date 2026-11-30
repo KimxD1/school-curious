@@ -205,3 +205,45 @@ body.admin { min-height: 100dvh; }
   .qe-video { grid-template-columns: 1fr; }
 }
 .who-name { flex-shrink: 0; font-size: 14px; }
+
+/* ---------- 학년별 분포 ---------- */
+#tab-grades .box { position: relative; }
+#gQSelect { padding: 9px 12px; border-radius: 12px; border: 1px solid #E6DFF0; background: #fff; font-weight: 600; max-width: 100%; }
+.g-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 16px; }
+.g-sum { padding: 12px 14px; border-radius: 16px; background: #F7F4FA; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.g-sum small { color: var(--ink-2); font-weight: 600; font-size: 13px; }
+.g-sum b { font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.g-legend { display: flex; gap: 16px; margin-bottom: 10px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.g-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.chat, .seg.chat { background: #2F8CFF; }
+.sw.draw, .seg.draw { background: #FF8A00; }
+.g-chart { display: grid; gap: 10px; }
+.g-row { display: grid; grid-template-columns: 64px 1fr 96px; align-items: center; gap: 12px; }
+.g-row .g { text-align: center; }
+.g-track { height: 28px; border-radius: 4px; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #EEE8F4 calc(25% - 1px) 25%); }
+.g-bar { height: 100%; display: flex; gap: 2px; min-width: 0; transition: width .5s var(--ease); }
+.g-bar .seg { height: 100%; min-width: 4px; cursor: default; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
+.g-bar .seg:last-child { border-radius: 0 4px 4px 0; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.seg:hover { filter: brightness(1.08); }
+.g-val { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.g-val b { color: var(--ink); font-size: 16px; }
+.g-none { text-align: center; padding: 8px 0; }
+.g-tip { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 6px 10px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.g-table-wrap { overflow-x: auto; margin-top: 12px; }
+.g-table { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.g-table th, .g-table td { padding: 8px 10px; text-align: center; border-radius: 6px; }
+.g-table thead th:first-child { text-align: left; }
+.g-table thead th { color: var(--ink-2); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.g-table tbody th, .g-table tfoot th { text-align: left; font-weight: 500; min-width: 220px; }
+.g-table td { background: #F7F4FA; color: var(--ink-2); min-width: 52px; }
+.g-table td.hot { background: rgba(99, 102, 241, var(--a)); color: var(--ink); font-weight: 700; }
+.g-table td.hot.dark { color: #fff; }
+.g-table td.sum, .g-table tfoot th { background: #EFEAF6; color: var(--ink); font-weight: 800; }
+@media (max-width: 560px) {
+  .g-summary { grid-template-columns: 1fr; }
+  .g-row { grid-template-columns: 56px 1fr 72px; gap: 8px; }
+  .g-val { font-size: 12px; }
+  .g-table tbody th, .g-table tfoot th { min-width: 160px; }
+}
