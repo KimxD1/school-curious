@@ -382,7 +382,7 @@
     const ids = new Set(chats.map(c => c.id));
     $$('.msg', room).forEach(el => { if (!ids.has(el.dataset.id)) { el.remove(); state.seen.delete(el.dataset.id); } });
     if (!chats.length) {
-      room.innerHTML = `<div class="empty"><span class="big">${I('chats')}</span>아직 채팅이 없어요.<br>첫 번째로 말해 줄래요?</div>`;
+      room.innerHTML = `<div class="empty"><span class="big">${I('chats')}</span>아직 올라온 답이 없어요.<br>첫 번째로 말해 줄래요?</div>`;
       return;
     }
     $('.empty', room)?.remove();

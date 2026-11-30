@@ -50,8 +50,8 @@
           <span class="step-num">2</span>
           <span class="step-emoji"><svg class="ic" aria-hidden="true"><use href="icons.svg#scribble"/></svg></span>
           <span class="step-body">
-            <b class="step-title">채팅이나 손글씨로 답하기</b>
-            <span class="step-desc">영상을 보고 <b class="c-chat">채팅</b>으로 짧게 쓰거나 <br /><b class="c-draw">손글씨</b>로 손가락으로 써서 보내요.</span>
+            <b class="step-title">키보드나 손으로 써서 답하기</b>
+            <span class="step-desc">영상을 보고 <b class="c-chat">키보드</b>로 글자를 톡톡 쓰거나 <br /><b class="c-draw">손가락</b>으로 종이에 쓰듯 써서 보내요.</span>
           </span>
         </li>
       </ol>
@@ -94,11 +94,11 @@
           <div class="grades" id="grades"></div>
         </div>
 
-        <!-- 2) 채팅 / 손으로 쓰기 고르기 -->
+        <!-- 2) 키보드로 쓰기(채팅) / 손으로 쓰기 고르기 -->
         <div class="mode" id="mode" role="tablist">
           <button class="mode-btn chat active" role="tab" aria-selected="true" data-mode="chat">
             <span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="icons.svg#chats"/></svg></span>
-            <span class="mode-txt"><b>채팅하기</b><small>글자판으로 톡톡</small></span>
+            <span class="mode-txt"><b>키보드로 쓰기</b><small>글자를 톡톡 눌러요</small></span>
             <span class="mode-count" id="chatCount">0</span>
           </button>
           <button class="mode-btn draw" role="tab" aria-selected="false" data-mode="draw">
@@ -109,9 +109,9 @@
           <span class="mode-slider" aria-hidden="true"></span>
         </div>
 
-        <!-- 채팅 -->
+        <!-- 키보드로 쓰기 (채팅) -->
         <section class="panel chat-panel active" id="chatPanel">
-          <p class="hint chat-hint"><svg class="ic hint-ic" aria-hidden="true"><use href="icons.svg#lightbulb"/></svg><span><b>채팅</b>은 글자판으로 <b>짧게 한 줄</b> 써서 보내요. 보내면 바로 대화방에 올라가요!<span class="kind"><svg class="ic" aria-hidden="true"><use href="icons.svg#plant"/></svg> 나쁜 말은 올라가지 않아요</span></span></p>
+          <p class="hint chat-hint"><svg class="ic hint-ic" aria-hidden="true"><use href="icons.svg#lightbulb"/></svg><span><b>키보드로 쓰기</b>는 글자를 눌러서 <b>짧게 한 줄</b> 써서 보내요. 보내면 바로 아래에 올라가요!<span class="kind"><svg class="ic" aria-hidden="true"><use href="icons.svg#plant"/></svg> 나쁜 말은 올라가지 않아요</span></span></p>
           <div class="chat-room" id="chatRoom"></div>
           <div class="quick" id="quick">
             <button>응! 맞아 👍</button><button>걱정 마! 😊</button><button>진짜 재밌어! 🎉</button><button>아니야~ 🙅</button>
@@ -125,7 +125,7 @@
         <!-- 손으로 쓰기 -->
         <section class="panel draw-panel" id="drawPanel">
           <p class="draw-q" id="drawQ"></p>
-          <p class="hint draw-hint"><svg class="ic hint-ic" aria-hidden="true"><use href="icons.svg#lightbulb"/></svg><span><b>손으로 쓰기</b>는 종이에 쓰듯이 <b>손가락으로</b> 글씨를 쓰거나 그림을 그려서 보내요. 글자판이 어려운 1·2학년 친구들도 쉽게 할 수 있어요!</span></p>
+          <p class="hint draw-hint"><svg class="ic hint-ic" aria-hidden="true"><use href="icons.svg#lightbulb"/></svg><span><b>손으로 쓰기</b>는 종이에 쓰듯이 <b>손가락으로</b> 글씨를 쓰거나 그림을 그려서 보내요. 키보드가 어려운 1·2학년 친구들도 쉽게 할 수 있어요!</span></p>
 
           <div class="pad">
             <div class="pad-tools">
