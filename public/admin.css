@@ -204,3 +204,4 @@ body.admin { min-height: 100dvh; }
   .qe-num { grid-column: 1 / -1; justify-self: start; margin-top: 0; }
   .qe-video { grid-template-columns: 1fr; }
 }
+.who-name { flex-shrink: 0; font-size: 14px; }

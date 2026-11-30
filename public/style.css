@@ -488,3 +488,28 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
   .steps .step-emoji { width: 72px; height: 72px; font-size: 42px; border-radius: 22px; }
   .step-desc br { display: none; }
 }
+
+/* 내 이름 쓰기 (학년 고른 다음) */
+.name-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.name-label { font-weight: 700; font-size: 15px; white-space: nowrap; }
+.name-row input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 14px; border: 2px solid #ECE6F3; background: #F8F6FB; font-size: 16px; font-weight: 600; outline: none; transition: border-color .2s, background .2s; }
+.name-row input:focus { border-color: var(--chat); background: #fff; }
+
+/* 상단 바 크게 · 제목 가운데 (가로·세로) */
+.topbar { min-height: clamp(72px, 9vw, 104px); align-items: center; padding-top: 14px; padding-bottom: 14px; }
+.topbar .logo { align-self: center; justify-self: center; display: flex; align-items: center; justify-content: center; height: 100%; }
+.logo-text { font-size: clamp(32px, 5vw, 52px); line-height: 1; display: block; padding-top: .08em; }
+
+/* 바르고 고운 말 안내 */
+.kind-note { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 1040px; margin: clamp(14px, 2vw, 24px) 0 0;
+  padding: 16px 22px; border-radius: 22px; background: #E9F8F0; border: 2px solid #BFE9D3; color: #1F5E40;
+  font-size: clamp(16px, 2vw, 21px); line-height: 1.5; text-align: left; animation: rise .7s var(--ease) both; animation-delay: .5s; }
+.kind-ic { flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 16px; background: #fff; color: #22B573; font-size: 30px; }
+.kind-em { color: #138A52; }
+@media (max-width: 640px) {
+  .topbar { min-height: 0; }
+  .logo-text { font-size: 32px; }
+  .kind-note { padding: 14px 16px; gap: 10px; }
+  .kind-ic { width: 40px; height: 40px; font-size: 24px; }
+}
+.nw { white-space: nowrap; }
