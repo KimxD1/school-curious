@@ -3,7 +3,7 @@
   {"id": 2, "icon": "backpack", "color": "#2F8CFF", "title": "책가방에는 뭘 넣어 가요?", "video": "videos/q2.mp4"},
   {"id": 3, "icon": "pencil-line", "color": "#22B573", "title": "필통에는 뭘 넣어야 해요?", "video": "videos/q3.mp4"},
   {"id": 4, "icon": "house", "color": "#8B5CF6", "title": "학교는 몇 층까지 있어요?", "video": "videos/q4.mp4"},
-  {"id": 5, "icon": "smiley", "color": "#F59E0B", "title": "학교는 어떻게 생겼어요?", "video": "videos/q5.mp4"},
+  {"id": 5, "icon": "lego-smiley", "color": "#F59E0B", "title": "학교에 보드게임이 있어요?", "video": "videos/q5.mp4"},
   {"id": 6, "icon": "graduation-cap", "color": "#EC4899", "title": "초등학교에서는 어떤 걸 배워요?", "video": "videos/q6.mp4"},
   {"id": 7, "icon": "test-tube", "color": "#14B8A6", "title": "과학은 몇 학년 때 배워요?", "video": "videos/q7.mp4"},
   {"id": 8, "icon": "puzzle", "color": "#6366F1", "title": "빼기는 몇 학년 때 배워요?", "video": "videos/q8.mp4"},
