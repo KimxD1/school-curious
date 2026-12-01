@@ -511,14 +511,6 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .nw { white-space: nowrap; }
 
 /* 활동방법 제목 (타이틀처럼) */
-.how-title { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; max-width: 1040px;
+.how-title { display: block; text-align: center; width: 100%; max-width: 1040px;
   font-size: clamp(36px, 5.4vw, 60px); line-height: 1.1; margin: 0 0 clamp(20px, 3vw, 32px); letter-spacing: -.01em; }
-.how-title::before, .how-title::after { content: ""; flex: 1; height: 3px; border-radius: 3px; max-width: 220px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--coral) 55%, transparent)); }
-.how-title::after { background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--coral) 55%, transparent)); }
-.how-ic { width: 1.25em; height: 1.25em; display: grid; place-items: center; border-radius: .36em; font-size: .78em; color: #fff;
-  background: linear-gradient(135deg, #FF8A65, var(--coral)); box-shadow: 0 10px 22px -10px var(--coral); }
-@media (max-width: 640px) {
-  .how-title { font-size: 36px; gap: 10px; }
-  .how-title::before, .how-title::after { max-width: 48px; }
-}
+@media (max-width: 640px) { .how-title { font-size: 36px; } }
