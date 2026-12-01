@@ -509,3 +509,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
   .kind-ic { width: 40px; height: 40px; font-size: 24px; }
 }
 .nw { white-space: nowrap; }
+
+/* 활동방법 제목 (타이틀처럼) */
+.how-title { display: block; text-align: center; width: 100%; max-width: 1040px;
+  font-size: clamp(36px, 5.4vw, 60px); line-height: 1.1; margin: 0 0 clamp(20px, 3vw, 32px); letter-spacing: -.01em; }
+@media (max-width: 640px) { .how-title { font-size: 36px; } }
